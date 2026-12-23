@@ -1,0 +1,68 @@
+{
+  "td_cindex": {
+    "mean": {
+      "mean": 0.8489036792658048,
+      "sd": 0.02785379925074874
+    },
+    "attention": {
+      "mean": 0.8505394860503012,
+      "sd": 0.028041548998993582
+    },
+    "attention_minus_mean": 0.0016358067844964407,
+    "attention_wins": 4,
+    "paired_patient_bootstrap_95": [
+      -0.003412857712804014,
+      0.006893567149796818
+    ],
+    "draws": 2000
+  },
+  "landmark_0m_cindex": {
+    "mean": {
+      "mean": 0.7527927858392125,
+      "sd": 0.017344380118870097
+    },
+    "attention": {
+      "mean": 0.759298907917596,
+      "sd": 0.014113150688913922
+    },
+    "attention_minus_mean": 0.006506122078383391,
+    "attention_wins": 4
+  },
+  "landmark_0m_auc_24m": {
+    "mean": {
+      "mean": 0.7971249570693735,
+      "sd": 0.04368301426846026
+    },
+    "attention": {
+      "mean": 0.8041014379122121,
+      "sd": 0.04396393886107756
+    },
+    "attention_minus_mean": 0.006976480842838417,
+    "attention_wins": 3
+  },
+  "landmark_12m_cindex": {
+    "mean": {
+      "mean": 0.8226628730887539,
+      "sd": 0.012621044964346339
+    },
+    "attention": {
+      "mean": 0.8253590863575102,
+      "sd": 0.015017687498109646
+    },
+    "attention_minus_mean": 0.0026962132687563534,
+    "attention_wins": 4
+  },
+  "landmark_12m_auc_36m": {
+    "mean": {
+      "mean": 0.8667870781044054,
+      "sd": 0.023257841345968335
+    },
+    "attention": {
+      "mean": 0.8703011945089697,
+      "sd": 0.019408509613455832
+    },
+    "attention_minus_mean": 0.003514116404564471,
+    "attention_wins": 4
+  },
+  "total_seconds": 104.072
+}
