@@ -9,7 +9,7 @@ scipy==1.15.3
 scikit-learn==1.9.1
 matplotlib==3.11.2
 openpyxl==3.1.5
-
+streamlit==1.68.0
 # Survival analysis
 lifelines==0.30.3
 

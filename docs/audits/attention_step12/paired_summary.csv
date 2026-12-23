@@ -1,0 +1,4 @@
+model,reference,delta_c_index,delta_brier_12m,delta_brier_24m,delta_brier_36m,delta_ibs_0_36m,c_index_wins,c_index_ties,c_index_losses,ibs_0_36m_wins,ibs_0_36m_ties,ibs_0_36m_losses
+residual,clinical,-0.01778569546,-5.366306753e-05,0.003581722433,0.005594681421,0.0009510475626,1,0,4,3,0,2
+residual,mri,0.2165464618,0.0001194331481,-0.01029818592,-0.03647531848,-0.008333355765,5,0,0,5,0,0
+residual,early,0.003481254772,-6.517061653e-06,-0.0006643886429,0.0006757434888,-0.0006306910125,4,0,1,3,0,2

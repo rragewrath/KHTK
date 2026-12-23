@@ -167,6 +167,12 @@ def main():
     if args.cmd == "train":
         df, cols, name = _load_df(args)
         info = train_final(df, cols, args.out, args.seed, args.tau)
+        ti = os.path.join(args.out, "train_info.json")
+        with open(ti, encoding="utf-8") as fh:
+            d = json.load(fh)
+        d["data_source"] = name  # "synthetic" -> app hien canh bao du lieu gia lap
+        with open(ti, "w", encoding="utf-8") as fh:
+            json.dump(d, fh, indent=2)
         print(f"Da luu mo hinh ({name}, {len(cols)} dac trung) vao {info['out_dir']}")
         print(f"  train={info['n_train']}, val={info['n_val']}, best_epoch={info['best_epoch']}, "
               f"C-index val={info['val_c_index']:.3f}")

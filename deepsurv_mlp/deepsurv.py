@@ -27,7 +27,10 @@ import numpy as np
 import torch
 from torch import nn
 
-import metrics as M
+if __package__:
+    from . import metrics as M
+else:
+    import metrics as M
 
 
 def set_seed(seed: int) -> None:
@@ -108,21 +111,37 @@ class DeepSurv:
         self.verbose = verbose
         self.history_ = {"train_loss": [], "val_loss": [], "val_cindex": []}
 
+    def _feature_tensor(self, X):
+        return torch.as_tensor(np.asarray(X), dtype=torch.float32, device=self.device)
+
+    def _build_model(self):
+        return _MLP(self.in_dim_, self.hidden, self.dropout, self.activation, self.batch_norm)
+
+    def _model_config(self):
+        return dict(hidden=list(self.hidden), dropout=self.dropout, activation=self.activation,
+                    batch_norm=self.batch_norm)
+
+    def _checkpoint_config(self):
+        return self._model_config()
+
+    def _training_loss(self, features, time, event):
+        return cox_ph_loss(self.model_(features), time, event)
+
     # ------------------------------------------------------------------ fit
     def fit(self, X, time, event, X_val=None, time_val=None, event_val=None):
         set_seed(self.seed)
         dev = self.device
-        Xt = torch.as_tensor(np.asarray(X), dtype=torch.float32, device=dev)
+        Xt = self._feature_tensor(X)
         tt = torch.as_tensor(np.asarray(time), dtype=torch.float32, device=dev)
         et = torch.as_tensor(np.asarray(event), dtype=torch.float32, device=dev)
         has_val = X_val is not None
         if has_val:
-            Xv = torch.as_tensor(np.asarray(X_val), dtype=torch.float32, device=dev)
+            Xv = self._feature_tensor(X_val)
             tv = torch.as_tensor(np.asarray(time_val), dtype=torch.float32, device=dev)
             ev = torch.as_tensor(np.asarray(event_val), dtype=torch.float32, device=dev)
 
         self.in_dim_ = Xt.shape[1]
-        self.model_ = _MLP(Xt.shape[1], self.hidden, self.dropout, self.activation, self.batch_norm).to(dev)
+        self.model_ = self._build_model().to(dev)
         opt = torch.optim.Adam(self.model_.parameters(), lr=self.lr, weight_decay=self.weight_decay)
         n = Xt.shape[0]
         best_score, best_state, best_epoch, bad = None, None, 0, 0
@@ -140,7 +159,7 @@ class DeepSurv:
                 if et[idx].sum() == 0 or (self.batch_norm and len(idx) < 2):
                     continue  # batch khong co su kien -> khong co thong tin
                 opt.zero_grad()
-                loss = cox_ph_loss(self.model_(Xt[idx]), tt[idx], et[idx])
+                loss = self._training_loss(Xt[idx], tt[idx], et[idx])
                 loss.backward()
                 if self.grad_clip:
                     nn.utils.clip_grad_norm_(self.model_.parameters(), self.grad_clip)
@@ -198,7 +217,7 @@ class DeepSurv:
     # -------------------------------------------------------------- predict
     def predict_risk(self, X) -> np.ndarray:
         """Log-hazard f(x). Cao hon = nguy co chuyen doi som hon."""
-        Xt = torch.as_tensor(np.asarray(X), dtype=torch.float32, device=self.device)
+        Xt = self._feature_tensor(X)
         self.model_.eval()
         with torch.no_grad():
             return self.model_(Xt).cpu().numpy().astype(np.float64)
@@ -257,8 +276,7 @@ class DeepSurv:
         os.makedirs(path, exist_ok=True)
         torch.save(self.model_.state_dict(), os.path.join(path, "weights.pt"))
         np.savez(os.path.join(path, "baseline.npz"), times=self.baseline_times_, cumhaz=self.baseline_cumhaz_)
-        cfg = dict(hidden=list(self.hidden), dropout=self.dropout, activation=self.activation,
-                   batch_norm=self.batch_norm, in_dim=int(self.in_dim_), shift=self._shift, max_time=self.max_time_)
+        cfg = dict(self._checkpoint_config(), in_dim=int(self.in_dim_), shift=self._shift, max_time=self.max_time_)
         with open(os.path.join(path, "deepsurv_config.json"), "w", encoding="utf-8") as f:
             json.dump(cfg, f, indent=2)
 
@@ -266,13 +284,13 @@ class DeepSurv:
     def load(cls, path, device="cpu") -> "DeepSurv":
         with open(os.path.join(path, "deepsurv_config.json"), encoding="utf-8") as f:
             cfg = json.load(f)
-        m = cls(hidden=cfg["hidden"], dropout=cfg["dropout"], activation=cfg["activation"],
-                batch_norm=cfg["batch_norm"], device=device)
-        m.in_dim_ = cfg["in_dim"]
-        m.model_ = _MLP(m.in_dim_, m.hidden, m.dropout, m.activation, m.batch_norm).to(device)
+        in_dim, shift, max_time = cfg.pop("in_dim"), cfg.pop("shift"), cfg.pop("max_time")
+        m = cls(device=device, **cfg)
+        m.in_dim_ = in_dim
+        m.model_ = m._build_model().to(device)
         m.model_.load_state_dict(torch.load(os.path.join(path, "weights.pt"), map_location=device, weights_only=True))
         m.model_.eval()
-        b = np.load(os.path.join(path, "baseline.npz"))
-        m.baseline_times_, m.baseline_cumhaz_ = b["times"], b["cumhaz"]
-        m._shift, m.max_time_ = cfg["shift"], cfg["max_time"]
+        with np.load(os.path.join(path, "baseline.npz")) as b:
+            m.baseline_times_, m.baseline_cumhaz_ = b["times"], b["cumhaz"]
+        m._shift, m.max_time_ = shift, max_time
         return m
