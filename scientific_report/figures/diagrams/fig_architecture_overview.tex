@@ -30,7 +30,7 @@
 
 \node[mribox, text width=3.1cm, below=7.5mm of clin_in] (mri_shared) {%
   \textbf{MRI 3D: Bước chung}\\
-  {\scriptsize DICOM$\to$RAS, mặt nạ SynthStrip}\\
+  {\scriptsize DICOM$\to$NIfTI$\to$RAS+, mặt nạ SynthStrip}\\
   {\scriptsize PCA hình học MNI152 $\to$}\\
   {\scriptsize tái lấy mẫu $1\text{ mm}^3$ nguyên đầu}
 };
@@ -45,7 +45,7 @@
 \node[mribox, text width=3.3cm, right=5.8mm of mri_shared, yshift=6.5mm] (ss_branch) {%
   \textbf{Nhánh SynthSeg 2.0 (15D)}\\
   {\scriptsize Ảnh \textbf{nguyên đầu} (không tách sọ)}\\
-  {\scriptsize 3D U-Net $\to$ 12 eTIV + 3 $\Delta$/năm}
+  {\scriptsize 3D U-Net $\to$ 10 eTIV + 2 tỷ số + 3 $\Delta$/năm}
 };
 
 \node[mribox, text width=3.3cm, below=3.0mm of ss_branch] (mn_branch) {%

@@ -333,7 +333,7 @@ def generate_all_vietnamese_figures() -> None:
     ax.set_xticklabels(labels_a, fontsize=9.8)
     ax.set_ylim(0.45, 0.83)
     ax.set_ylabel("Điểm TB 5-fold", fontsize=11.0)
-    ax.set_title("A. Chỉ dùng MRI (N = 686)\nSynthSeg +0.11 đến +0.16", fontweight="bold", fontsize=11.2, pad=6)
+    ax.set_title("A. Chỉ dùng MRI (N = 686)\nSynthSeg +0.10 đến +0.16", fontweight="bold", fontsize=11.2, pad=6)
     for xi, (v1, v2) in enumerate(zip(td_a, auc_a)):
         ax.text(xi - w * 0.56, v1 + 0.008, f"{v1:.3f}", ha="center", va="bottom", fontsize=8.3, fontweight="bold")
         ax.text(xi + w * 0.56, v2 + 0.008, f"{v2:.3f}", ha="center", va="bottom", fontsize=8.3, fontweight="bold")

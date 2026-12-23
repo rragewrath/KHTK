@@ -31,7 +31,7 @@ Cox phụ thuộc thời gian (Chuỗi lâm sàng) & $N=686$ & $0.8781 \pm 0.024
 GRU + Causal Attn (Chuỗi lâm sàng) & $N=686$ & $\mathbf{0.8875 \pm 0.0175}$ & 0.8248 & 0.8494 & 0.8906 \\
 GRU + Res-Gated + SynthSeg 2.0 (15D) & $N=686$ & $0.8846 \pm 0.0169$ & 0.7873 & 0.8533 & 0.8958 \\
 \bottomrule
-\multicolumn{6}{p{0.98\textwidth}}{\textsuperscript{a}\scriptsize Giá trị $0.8523$ và $0.8513$ là trung bình 5 tầng độc lập (hiệu $+0.0010$). Khi kiểm định \textit{paired bootstrap} 500 lượt trên toàn bộ dự đoán gộp ngoài mẫu (\textit{pooled out-of-fold}), TD C-index đạt $0.8380$ so với $0.8359$ của đối chứng xáo trộn ($\Delta_{\text{OOF}} = +0.0021$, CI 95\% $[-0.0001, +0.0045]$, $p_{\text{1-sided}} = 0.048$).} \\
+\multicolumn{6}{p{0.98\textwidth}}{\textsuperscript{a}\scriptsize Giá trị $0.8523$ và $0.8513$ là trung bình 5 tầng độc lập (hiệu $+0.0010$). Trên 500 lượt \textit{paired bootstrap} dự đoán gộp ngoài mẫu (\textit{pooled out-of-fold}), TD C-index đạt $0.8380$ so với $0.8359$ của đối chứng xáo trộn ($\Delta_{\text{OOF}} = +0.0021$, CI 95\% hai phía $[-0.0001, +0.0045]$, $p_{\text{1-sided}} = 0.048$ cho giả thuyết có hướng SynthSeg thật $>$ xáo trộn, $p_{\text{2-sided}} = 0.096$).} \\
 \multicolumn{6}{p{0.98\textwidth}}{\textsuperscript{b}\scriptsize Hợp nhất 3 nguồn (Clinical 17D, MedicalNet PCA-32, SynthSeg 15D) trên cùng 5 fold ngoài, tách 20\% tập huấn luyện làm validation dừng sớm; Attention thắng Mean trên 4/5 fold ($\Delta = +0.0016$, CI 95\% $[-0.0034, +0.0069]$ qua 2,000 bootstrap).}
 \end{tabularx}
 }

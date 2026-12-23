@@ -6,15 +6,15 @@
 \section{CẤU HÌNH HUẤN LUYỆN VÀ TÁI LẬP KẾT QUẢ}
 \label{app:reproducibility}
 
-Toàn bộ mã nguồn thực nghiệm, bộ kiểm thử đơn vị và các bảng kết quả đóng băng được công khai tại kho lưu trữ GitHub \texttt{https://github.com/rragewrath/KHTK} (nhánh \texttt{main}, phiên bản đóng băng từ chuỗi commit \texttt{d8673d4}--\texttt{73ba404}).
+Toàn bộ mã nguồn thực nghiệm, bộ kiểm thử đơn vị và các bảng kết quả đóng băng được công khai tại kho lưu trữ GitHub \url{https://github.com/rragewrath/KHTK} (nhánh \texttt{main}, phiên bản đóng băng cuối kỳ).
 
 \begin{table}[!ht]
 \centering
 \caption{SIÊU THAM SỐ CHÍNH VÀ MÔI TRƯỜNG THỰC NGHIỆM}
 \label{tab:hyperparams}
 {\scriptsize
-\setstretch{1.10}
-\renewcommand{\arraystretch}{1.08}
+\setstretch{1.05}
+\renewcommand{\arraystretch}{1.03}
 \begin{tabularx}{\columnwidth}{L{0.82} L{1.18}}
 \toprule
 \textbf{Thành phần} & \textbf{Cấu hình chuẩn hóa trong mã nguồn} \\
@@ -24,6 +24,7 @@ Kích thước lô (Batch) & Toàn lô (\textit{full-batch}, $\sim 789$ BN/tần
 Tối ưu hóa mạng sâu & AdamW, $\text{lr} = 10^{-3}$, weight decay $3 \times 10^{-3}$, tối đa 80 epoch \\
 Dừng sớm (Early-stop) & Tách 20\% tập train làm validation, \texttt{patience = 15} \\
 Kiến trúc chuỗi & GRU ($d=48$; nhánh MRI Res-Gated $d_m=24$) + Causal Attention (4 đầu) \\
+Đối chứng DeepSurv MLP & 2 tầng ẩn $64 \to 32 \to 1$ (LayerNorm, GELU, Dropout $0.30$) + kết nối tắt tuyến tính \\
 Dropout & $0.30$ (lâm sàng \& Dual-Attention); $0.45$ (nhánh MRI Res-Gated) \\
 Giảm chiều MedicalNet & PCA-16 (TV-Cox), PCA-32 (GRU), khớp riêng trong tầng train \\
 Chuẩn hóa SynthSeg 2.0 & Z-score cắt biên $[-8, 8]$, khớp duy nhất tầng train \\
@@ -35,7 +36,8 @@ Môi trường phần mềm & Python 3.11, PyTorch (CUDA), lifelines 0.30, ONNX 
 \end{table}
 
 \textbf{Quy trình tái lập chuẩn (4 lệnh cốt lõi từ thư mục gốc dự án):}
-\begin{enumerate}[leftmargin=1.35em, itemsep=1.2pt, topsep=1.5pt, parsep=0pt]
+{\small\setstretch{1.14}
+\begin{enumerate}[leftmargin=1.35em, itemsep=0.5pt, topsep=1pt, parsep=0pt]
     \item \raggedright Benchmark MedicalNet + Shuffled-MRI Control:\\
     {\scriptsize\texttt{python scripts/longitudinal\_survival/run\_phase3\_ablation.py --epochs 80 --n-boot 500 --seed 42}}
     \item \raggedright Benchmark chuỗi lâm sàng (21D) + IPCW IBS \& Hazard Ratios:\\
@@ -46,4 +48,5 @@ Môi trường phần mềm & Python 3.11, PyTorch (CUDA), lifelines 0.30, ONNX 
     {\scriptsize\texttt{python -m scripts.longitudinal\_survival.fusion.run\_experiment}}
 \end{enumerate}
 
-Toàn bộ các bộ kiểm thử tính toàn vẹn không rò rỉ dữ liệu cho chuỗi theo thời gian, đặc trưng lâm sàng, cơ chế hợp nhất và SynthSeg 2.0 trong thư mục \texttt{tests/} đều vượt qua 100\% trước khi đóng băng kết quả.
+Toàn bộ bộ kiểm thử không rò rỉ dữ liệu trong \texttt{tests/} đều vượt qua 100\% trước khi đóng băng kết quả.
+}

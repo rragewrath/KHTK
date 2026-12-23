@@ -6,21 +6,21 @@
 \section{DANH MỤC ĐẶC TRƯNG ĐA PHƯƠNG THỨC}
 \label{app:features}
 
-Bảng~\ref{tab:synthseg_features} tóm tắt 15 đặc trưng giải phẫu não tổng hợp từ 33 kênh đầu ra của mạng 3D U-Net SynthSeg 2.0 \citep{billot2023synthseg} chạy trên ảnh nguyên đầu chuẩn $1 \times 1 \times 1~\text{mm}^3$ RAS cho toàn bộ 1,279 mốc MRI thuộc dòng thời gian ADNI MCI. Toàn bộ 12 chỉ số cắt ngang được chuẩn hóa theo tổng thể tích nội sọ ước lượng ($\text{eTIV}$, $\text{mm}^3$), còn 3 tốc độ thay đổi thể tích theo năm tính theo~\eqref{eq:atrophy_rate} (giá trị âm = teo/giảm thể tích, dương = giãn thể tích; cận dưới $\dt \ge 0.25$ năm; gán bằng $0.0$ tại lần chụp MRI đầu tiên của mỗi bệnh nhân).
+Bảng~\ref{tab:synthseg_features} tóm tắt 15 đặc trưng giải phẫu não theo cấu trúc $10 + 2 + 3$ tổng hợp từ 33 kênh đầu ra của mạng 3D U-Net SynthSeg 2.0 \citep{billot2023synthseg} chạy trên ảnh nguyên đầu chuẩn $1 \times 1 \times 1~\text{mm}^3$ RAS cho toàn bộ 1,279 mốc MRI thuộc dòng thời gian ADNI MCI: gồm \textbf{10 chỉ số thể tích chuẩn hóa theo tổng thể tích nội sọ ($\text{eTIV}$)}, \textbf{2 chỉ số hình thái--bất đối xứng không thứ nguyên} (không chia eTIV), và \textbf{3 tốc độ thay đổi thể tích theo năm} tính theo~\eqref{eq:atrophy_rate} (giá trị âm = teo/giảm thể tích, dương = giãn thể tích; cận dưới $\dt \ge 0.25$ năm; gán bằng $0.0$ tại lần chụp MRI đầu tiên của mỗi bệnh nhân).
 
 \begin{table}[!ht]
 \centering
-\caption{DANH MỤC 15 ĐẶC TRƯNG GIẢI PHẪU SYNTHSEG 2.0}
+\caption{DANH MỤC 15 ĐẶC TRƯNG GIẢI PHẪU SYNTHSEG 2.0 ($10 + 2 + 3$)}
 \label{tab:synthseg_features}
 {\scriptsize
-\setstretch{1.10}
-\renewcommand{\arraystretch}{1.08}
+\setstretch{1.08}
+\renewcommand{\arraystretch}{1.06}
 \begin{tabularx}{\columnwidth}{L{0.96} L{1.04}}
 \toprule
 \textbf{Tên biến đặc trưng} & \textbf{Định nghĩa \& ý nghĩa sinh học} \\
 \midrule
+\multicolumn{2}{l}{\textit{A. 10 tỷ số thể tích giải phẫu chuẩn hóa theo eTIV}} \\
 \texttt{hipp\_total\_rel} & Tổng thể tích hồi hải mã trái+phải / eTIV \\
-\texttt{hipp\_asym} & Bất đối xứng $(L - R)/(L + R)$ hồi hải mã \\
 \texttt{amyg\_total\_rel} & Tổng thể tích hạch hạnh nhân trái+phải / eTIV \\
 \texttt{lat\_vent\_total\_rel} & Tổng thể tích não thất bên trái+phải / eTIV \\
 \texttt{inf\_lat\_vent\_total\_rel} & Sừng thái dương não thất bên trái+phải / eTIV \\
@@ -29,10 +29,14 @@ Bảng~\ref{tab:synthseg_features} tóm tắt 15 đặc trưng giải phẫu nã
 \texttt{wm\_total\_rel} & Tổng thể tích chất trắng đại não / eTIV \\
 \texttt{subcort\_gm\_rel} & Chất xám dưới vỏ (đồi thị, nhân đuôi, bèo sẫm...) / eTIV \\
 \texttt{csf\_rel} & Thể tích dịch não tủy (CSF) / eTIV \\
-\texttt{hipp\_to\_inf\_vent\_log\_ratio} & $\log\bigl((V_{\text{hipp}}+1)/(V_{\text{inf\_vent}}+1)\bigr)$ \\
 \texttt{brain\_parenchymal\_frac} & Phân suất nhu mô não toàn phần / eTIV \\
 \midrule
-\texttt{delta\_hipp\_rel\_per\_yr} & Tốc độ thay đổi hồi hải mã ($\Delta/\text{năm}$; âm = teo; $0$ ở lần 1) \\
+\multicolumn{2}{l}{\textit{B. 2 chỉ số hình thái--bất đối xứng không thứ nguyên (không chia eTIV)}} \\
+\texttt{hipp\_asym} & Bất đối xứng $(L - R)/(L + R)$ hồi hải mã \\
+\texttt{hipp\_to\_inf\_vent\_log\_ratio} & $\log\bigl((V_{\text{hipp}}+1)/(V_{\text{inf\_vent}}+1)\bigr)$ \\
+\midrule
+\multicolumn{2}{l}{\textit{C. 3 tốc độ thay đổi thể tích nhân quả theo năm ($\Delta/\text{năm}$; $0$ ở lần 1)}} \\
+\texttt{delta\_hipp\_rel\_per\_yr} & Tốc độ thay đổi hồi hải mã ($\Delta/\text{năm}$; âm = teo) \\
 \texttt{delta\_vent\_rel\_per\_yr} & Tốc độ thay đổi não thất bên ($\Delta/\text{năm}$; dương = giãn) \\
 \texttt{delta\_cortex\_rel\_per\_yr} & Tốc độ thay đổi vỏ não ($\Delta/\text{năm}$; âm = mỏng dần) \\
 \bottomrule
@@ -47,8 +51,8 @@ Song song với nhánh MRI, Bảng~\ref{tab:clinical_features} liệt kê chính
 \caption{PHÂN TÁCH ĐẶC TRƯNG NHÁNH LÂM SÀNG (17D CHO MẠNG SÂU VÀ 21D CHO TV-COX)}
 \label{tab:clinical_features}
 {\scriptsize
-\setstretch{1.10}
-\renewcommand{\arraystretch}{1.08}
+\setstretch{1.05}
+\renewcommand{\arraystretch}{1.02}
 \begin{tabularx}{\columnwidth}{L{0.78} L{1.22}}
 \toprule
 \textbf{Nhóm biến (Số chiều)} & \textbf{Danh sách biến cụ thể trong mã nguồn} \\
