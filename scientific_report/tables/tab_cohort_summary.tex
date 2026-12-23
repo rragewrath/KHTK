@@ -1,17 +1,16 @@
 % ==============================================================================
 % tables/tab_cohort_summary.tex
-% Bảng I: Thống kê quần thể theo dõi ADNI MCI (cohort after_308)
-% Tách rõ dòng thời gian ban đầu (1,284 BN / 6,577 mốc) và quần thể sống còn hợp lệ (1,233 BN / 6,521 mốc)
+% Bảng I: Thống kê quần thể theo dõi ADNI MCI (cohort after_308) + Đặc điểm nền N=1,233
 % ==============================================================================
 
 \begin{table}[!t]
 \centering
-\caption{THỐNG KÊ QUẦN THỂ THEO DÕI ADNI MCI (\textit{AFTER\_308})}
+\caption{THỐNG KÊ QUẦN THỂ VÀ ĐẶC ĐIỂM LÂM SÀNG NỀN ADNI MCI (\textit{AFTER\_308})}
 \label{tab:cohort}
 {\footnotesize
-\setstretch{1.14}
-\renewcommand{\arraystretch}{1.16}
-\begin{tabularx}{\columnwidth}{L{1.45} R{0.55}}
+\setstretch{1.12}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\columnwidth}{L{1.42} R{0.58}}
 \toprule
 \textbf{Đặc trưng quần thể} & \textbf{Giá trị} \\
 \midrule
@@ -29,9 +28,17 @@ Tổng số mốc sự kiện hợp lệ ($N = 1{,}233$) & 6,521 \\
 \quad Mốc chỉ MRI (\texttt{MRI\_ONLY}) & 249 (3.8\%) \\
 \midrule
 \multicolumn{2}{l}{\textit{C. Tập con có ảnh MRI trong quần thể sống còn}} \\
-Bệnh nhân có $\ge 1$ ảnh MRI & 686 (177 AD) \\
-\quad Có đúng 1 / $\ge 2$ / $\ge 3$ lần chụp MRI & 432 / 254 / 146 \\
+Bệnh nhân có $\ge 1$ ảnh MRI (1 / $\ge 2$ / $\ge 3$ lần chụp) & 686 (432 / 254 / 146) \\
 Độ phủ SynthSeg 2.0 (dòng thời gian / tập sống còn) & 1,279 / 1,239 (100\%) \\
+\midrule
+\multicolumn{2}{l}{\textit{D. Đặc điểm nền ($N = 1{,}233$; TB $\pm$ ĐLC; TV [IQR])}} \\
+Giới tính Nam / Nữ & 723 (58.6\%) / 510 (41.4\%) \\
+Số năm học vấn ($n = 1{,}233$) & $16.0 \pm 2.7$ (TV 16.0) \\
+Điểm MMSE nền ($n = 1{,}213$) & $27.5 \pm 2.1$ (28.0 [26--29]) \\
+Điểm ADAS13 nền ($n = 1{,}228$) & $16.4 \pm 6.9$ (16.0 [11--21]) \\
+Điểm CDR-SB nền ($n = 1{,}217$) & $1.53 \pm 1.01$ (1.5 [1.0--2.0]) \\
+Điểm FAQ nền ($n = 1{,}226$) & $3.15 \pm 4.07$ (2.0 [0.0--5.0]) \\
+Thời gian theo dõi (tháng) & TV 34.8 [14.7--60.5] \\
 \bottomrule
 \end{tabularx}
 }

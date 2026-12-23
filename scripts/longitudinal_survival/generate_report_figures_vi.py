@@ -232,7 +232,7 @@ def generate_all_vietnamese_figures() -> None:
     # ==========================================================================
     feat_vi = {
         "TOTAL13": "Điểm ADAS13 (TOTAL13)",
-        "TOTSCORE": "Điểm ADAS13 hiện tại",
+        "TOTSCORE": "Điểm ADAS11 (TOTSCORE)",
         "adas13_running_max": "ADAS13 cực đại tích lũy",
         "adas13_delta_bl": "Δ ADAS13 so với nền",
         "adas13_slope_yr": "Tốc độ tăng ADAS13 / năm",
