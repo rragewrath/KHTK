@@ -1,0 +1,21 @@
+{
+  "figures": [
+    "fig1_model_comparison_td_cindex.png",
+    "fig2_landmark_horizon_auc.png",
+    "fig3_kaplan_meier_12m_landmark.png"
+  ],
+  "kaplan_meier_12m": {
+    "cox_tv_clin": {
+      "n_at_risk_12m": 1089,
+      "n_events_post_12m": 266,
+      "logrank_stat": 337.61,
+      "logrank_p_value": 4.892411159146112e-74
+    },
+    "gru_attn_clin": {
+      "n_at_risk_12m": 1089,
+      "n_events_post_12m": 266,
+      "logrank_stat": 319.79,
+      "logrank_p_value": 3.618501059813961e-70
+    }
+  }
+}

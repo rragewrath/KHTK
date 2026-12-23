@@ -251,6 +251,48 @@ class TestLongitudinalSurvivalPipeline(unittest.TestCase):
             mm_cidx = res_mm["models"]["longitudinal_gru_attention_multimodal"]["td_cindex_mean"]
             self.assertTrue(0.0 <= mm_cidx <= 1.0)
 
+    def test_fold_mri_pca_fits_only_on_training_embeddings_and_residual_gated_is_causal(self) -> None:
+        from scripts.longitudinal_survival.dataset import FoldMriPreprocessor
+        from scripts.longitudinal_survival.models import ResidualGatedMultimodalSurvivalNet
+
+        rng = np.random.default_rng(7)
+        train_embs = {f"I{1000 + i}": rng.normal(size=512).astype(np.float32) for i in range(40)}
+        val_embs = {f"I{2000 + i}": rng.normal(loc=50.0, size=512).astype(np.float32) for i in range(10)}
+
+        mri_prep = FoldMriPreprocessor(n_components=16, l2_normalize=True).fit(list(train_embs.values()))
+        z_tr = mri_prep.transform_dict(train_embs)
+        z_val = mri_prep.transform_dict(val_embs)
+        self.assertEqual(next(iter(z_tr.values())).shape, (16,))
+        self.assertEqual(next(iter(z_val.values())).shape, (16,))
+        self.assertTrue(np.all(np.isfinite(np.stack(list(z_tr.values())))))
+        self.assertTrue(np.all(np.isfinite(np.stack(list(z_val.values())))))
+
+        torch.manual_seed(11)
+        model = ResidualGatedMultimodalSurvivalNet(
+            clin_dim=17,
+            mri_dim=16,
+            hidden_dim=32,
+            use_mri=True,
+            dropout=0.0,
+        )
+        model.eval()
+        clin = torch.randn(2, 4, 17)
+        mri = torch.randn(2, 4, 16)
+        mc = torch.tensor([[1.0, 0.0, 1.0, 1.0], [1.0, 1.0, 0.0, 1.0]])
+        mm = torch.tensor([[1.0, 1.0, 0.0, 1.0], [0.0, 1.0, 1.0, 0.0]])
+        vm = torch.tensor([[True, True, True, True], [True, True, True, False]])
+
+        with torch.no_grad():
+            r_a = model(clin, mri, mc, mm, vm)
+            clin_b = clin.clone()
+            mri_b = mri.clone()
+            clin_b[:, 3, :] += 100.0
+            mri_b[:, 3, :] -= 100.0
+            r_b = model(clin_b, mri_b, mc, mm, vm)
+
+        self.assertEqual(tuple(r_a.shape), (2, 4))
+        torch.testing.assert_close(r_a[:, :3], r_b[:, :3], atol=1e-6, rtol=0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

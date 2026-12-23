@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.decomposition import PCA
 
 DYNAMIC_CLIN_COLS: tuple[str, ...] = (
     "MMSCORE",
@@ -62,7 +63,11 @@ def load_embeddings_table(embeddings_csv: Path, expected_dim: int = 512) -> dict
 class FoldClinicalPreprocessor:
     """Train-fold-only median imputation + standardization + missingness indicators."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, include_mri_time_delta: bool = True) -> None:
+        self.include_mri_time_delta = bool(include_mri_time_delta)
+        self.time_cols_: tuple[str, ...] = (
+            TIME_COLS if self.include_mri_time_delta else ("months_from_first_mci", "delta_t_clin_months")
+        )
         self.medians_: dict[str, float] = {}
         self.means_: dict[str, float] = {}
         self.stds_: dict[str, float] = {}
@@ -90,7 +95,7 @@ class FoldClinicalPreprocessor:
         self.feature_names_ = (
             list(BASE_FEATURE_COLS)
             + [f"{c}_missing" for c in DYNAMIC_CLIN_COLS]
-            + [f"log1p_{c}" for c in TIME_COLS]
+            + [f"log1p_{c}" for c in self.time_cols_]
         )
         self._fitted = True
         return self
@@ -112,7 +117,7 @@ class FoldClinicalPreprocessor:
             raw = pd.to_numeric(events_df[col], errors="coerce").to_numpy(dtype=np.float64)
             cols_out.append((~np.isfinite(raw)).astype(np.float32))
 
-        for col in TIME_COLS:
+        for col in self.time_cols_:
             if col in events_df.columns:
                 raw = pd.to_numeric(events_df[col], errors="coerce").to_numpy(dtype=np.float64)
                 clipped = np.where(np.isfinite(raw) & (raw >= 0.0), raw, 0.0)
@@ -132,6 +137,66 @@ class FoldClinicalPreprocessor:
             filled = np.where(np.isfinite(raw), raw, self.medians_[col])
             out[col] = (filled - self.means_[col]) / self.stds_[col]
         return pd.DataFrame(out, index=events_df.index)
+
+
+class FoldMriPreprocessor:
+    """Train-fold-only L2 normalization + PCA + standardization for 512-d MedicalNet embeddings."""
+
+    def __init__(self, *, n_components: int | None = 32, l2_normalize: bool = True) -> None:
+        self.n_components = n_components
+        self.l2_normalize = bool(l2_normalize)
+        self.pca_: PCA | None = None
+        self.means_: np.ndarray | None = None
+        self.stds_: np.ndarray | None = None
+        self.output_dim_: int = 0
+        self._fitted = False
+
+    def _l2_norm(self, mat: np.ndarray) -> np.ndarray:
+        if not self.l2_normalize:
+            return mat
+        norms = np.linalg.norm(mat, axis=1, keepdims=True)
+        norms = np.where(norms > 1e-8, norms, 1.0)
+        return mat / norms
+
+    def fit(self, train_vectors: list[np.ndarray]) -> "FoldMriPreprocessor":
+        if not train_vectors:
+            raise ValueError("Cannot fit FoldMriPreprocessor on empty training vector list.")
+        mat = np.stack([np.asarray(v, dtype=np.float64).reshape(-1) for v in train_vectors], axis=0)
+        mat = self._l2_norm(mat)
+
+        if self.n_components is not None:
+            k = max(1, min(int(self.n_components), mat.shape[0] - 1, mat.shape[1]))
+            self.pca_ = PCA(n_components=k, svd_solver="full", random_state=42)
+            proj = self.pca_.fit_transform(mat)
+        else:
+            self.pca_ = None
+            proj = mat
+
+        self.means_ = np.mean(proj, axis=0)
+        stds = np.std(proj, axis=0)
+        self.stds_ = np.where(np.isfinite(stds) & (stds > 1e-6), stds, 1.0)
+        self.output_dim_ = int(proj.shape[1])
+        self._fitted = True
+        return self
+
+    def transform_vector(self, vec: np.ndarray) -> np.ndarray:
+        if not self._fitted or self.means_ is None or self.stds_ is None:
+            raise RuntimeError("FoldMriPreprocessor must be fitted before transform.")
+        mat = np.asarray(vec, dtype=np.float64).reshape(1, -1)
+        mat = self._l2_norm(mat)
+        proj = self.pca_.transform(mat) if self.pca_ is not None else mat
+        scaled = (proj - self.means_) / self.stds_
+        return scaled.reshape(-1).astype(np.float32)
+
+    def transform_dict(self, lookup: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+        if not lookup:
+            return {}
+        keys = list(lookup.keys())
+        mat = np.stack([np.asarray(lookup[k], dtype=np.float64).reshape(-1) for k in keys], axis=0)
+        mat = self._l2_norm(mat)
+        proj = self.pca_.transform(mat) if self.pca_ is not None else mat
+        scaled = ((proj - self.means_) / self.stds_).astype(np.float32)
+        return {k: scaled[i] for i, k in enumerate(keys)}
 
 
 @dataclass

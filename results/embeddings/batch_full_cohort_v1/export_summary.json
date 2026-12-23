@@ -1,0 +1,23 @@
+{
+  "exported_utc": "2026-12-23T07:44:18.945251+00:00",
+  "total_exported_scans": 1805,
+  "by_namespace": {
+    "batch_baseline150_v2": 150,
+    "batch_full_cohort_v1": 1655
+  },
+  "by_batch_folder": {
+    "ADNI2": 870,
+    "ADNI3_150": 35,
+    "ADNI3_BASELINE_DOWNLOAD_V1": 150,
+    "ADNI3_MRI_3D_ P8": 123,
+    "ADNI3_MRI_3D_P1": 187,
+    "ADNI3_MRI_3D_P7": 132,
+    "ADNI3_PRIORITY_308": 308
+  },
+  "embedding_matrix_shape": [
+    1805,
+    512
+  ],
+  "embedding_dtype": "float32",
+  "participant_identifiers_included": false
+}

@@ -1,0 +1,118 @@
+{
+  "device": "cuda",
+  "embeddings_file": "embedding_features_full_cohort.csv",
+  "epochs": 80,
+  "mode": "mri_only",
+  "models": {
+    "longitudinal_gru_attention_mri_only": {
+      "landmark_0m_auc_24m_mean": 0.4426,
+      "landmark_0m_auc_24m_std": 0.14,
+      "landmark_0m_cindex_mean": 0.4791,
+      "landmark_0m_cindex_std": 0.0568,
+      "landmark_12m_auc_36m_mean": 0.5329,
+      "landmark_12m_auc_36m_std": 0.0831,
+      "landmark_12m_cindex_mean": 0.5338,
+      "landmark_12m_cindex_std": 0.0386,
+      "per_fold": [
+        {
+          "landmark_0m_auc_24m": 0.7053571428571428,
+          "landmark_0m_cindex": 0.514760147601476,
+          "landmark_12m_auc_36m": 0.593103448275862,
+          "landmark_12m_cindex": 0.5474670072371222,
+          "td_cindex": 0.6893017296604741
+        },
+        {
+          "landmark_0m_auc_24m": 0.41666666666666663,
+          "landmark_0m_cindex": 0.5407766990291262,
+          "landmark_12m_auc_36m": 0.6348837209302326,
+          "landmark_12m_cindex": 0.5889205896338564,
+          "td_cindex": 0.6610480029314767
+        },
+        {
+          "landmark_0m_auc_24m": 0.3157894736842105,
+          "landmark_0m_cindex": 0.38930163447251115,
+          "landmark_12m_auc_36m": 0.3917624521072797,
+          "landmark_12m_cindex": 0.46881720430107526,
+          "td_cindex": 0.5873408769448374
+        },
+        {
+          "landmark_0m_auc_24m": 0.3319672131147541,
+          "landmark_0m_cindex": 0.5138504155124654,
+          "landmark_12m_auc_36m": 0.5361077111383108,
+          "landmark_12m_cindex": 0.5325029194239004,
+          "td_cindex": 0.6387755102040816
+        },
+        {
+          "landmark_0m_auc_24m": 0.44333333333333336,
+          "landmark_0m_cindex": 0.4367559523809524,
+          "landmark_12m_auc_36m": 0.5084915084915085,
+          "landmark_12m_cindex": 0.5313404050144648,
+          "td_cindex": 0.5346054333764554
+        }
+      ],
+      "td_cindex_mean": 0.6222,
+      "td_cindex_std": 0.0551
+    }
+  },
+  "mri_embedding_coverage": {
+    "matched_mri_events_across_test_folds": 1239,
+    "total_mri_events_across_test_folds": 1239
+  },
+  "participant_identifiers_included": false,
+  "recorded_utc": "2026-12-23T08:01:39.194511+00:00",
+  "seed": 42,
+  "split_summary": {
+    "excluded_zero_followup_patients": 40,
+    "folds": [
+      {
+        "ad_event_rate": 0.2609,
+        "fold": 0,
+        "n_ad_events": 36,
+        "n_longitudinal_mri_ge2": 51,
+        "n_patients": 138,
+        "n_with_mri": 138
+      },
+      {
+        "ad_event_rate": 0.2555,
+        "fold": 1,
+        "n_ad_events": 35,
+        "n_longitudinal_mri_ge2": 51,
+        "n_patients": 137,
+        "n_with_mri": 137
+      },
+      {
+        "ad_event_rate": 0.2555,
+        "fold": 2,
+        "n_ad_events": 35,
+        "n_longitudinal_mri_ge2": 51,
+        "n_patients": 137,
+        "n_with_mri": 137
+      },
+      {
+        "ad_event_rate": 0.2555,
+        "fold": 3,
+        "n_ad_events": 35,
+        "n_longitudinal_mri_ge2": 51,
+        "n_patients": 137,
+        "n_with_mri": 137
+      },
+      {
+        "ad_event_rate": 0.2628,
+        "fold": 4,
+        "n_ad_events": 36,
+        "n_longitudinal_mri_ge2": 50,
+        "n_patients": 137,
+        "n_with_mri": 137
+      }
+    ],
+    "n_splits": 5,
+    "participant_identifiers_included": false,
+    "require_positive_followup": true,
+    "seed": 42,
+    "stratification_mode": "event_x_longitudinal_mri_ge2",
+    "total_ad_events": 177,
+    "total_eligible_patients": 686,
+    "total_longitudinal_mri_ge2_patients": 254
+  },
+  "timeline_file": "unified_mci_multimodal_timeline_after_308.csv"
+}

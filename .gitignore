@@ -1,4 +1,3 @@
-results/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -6,6 +5,10 @@ __pycache__/
 .DS_Store
 Thumbs.db
 /.venv/
+
+# Heavy local weights/NIfTI outputs under results/ stay ignored while CSV/JSON/NPY summaries remain trackable
+/results/pretrained_weights/
+/results/mri_outputs/
 
 # Local/restricted ADNI imaging volumes kept out of clean code repo
 /data/raw/mri/

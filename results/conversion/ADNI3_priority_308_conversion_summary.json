@@ -1,0 +1,15 @@
+{
+  "timestamp_utc": "2026-12-23T05:46:19.322796+00:00",
+  "mode": "convert",
+  "manifest_schema_version": "ADNI3_PRIORITY_308_CONVERSION_V1",
+  "zip_file_count": 1,
+  "unique_image_ids_in_zips": 308,
+  "target_count": 308,
+  "found_in_zip": 308,
+  "missing_in_zip": 0,
+  "extra_image_ids_in_zips_not_in_manifest": 0,
+  "converted_pass": 308,
+  "skipped_existing": 0,
+  "failed": 0,
+  "with_warnings": 2
+}

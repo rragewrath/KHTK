@@ -74,45 +74,62 @@ Pipeline trong [`scripts/longitudinal_survival/`](../scripts/longitudinal_surviv
 
 ---
 
-## 4. Kết quả mốc chuẩn 5-fold Clinical-only (Đã chạy & kiểm chứng)
+## 4. Kết quả chính thức 5-fold CV, Ablation & Đối chứng Shuffled-MRI (Đã đóng băng)
 
-Chạy bằng lệnh trên `unified_mci_multimodal_timeline_after_308.csv` (`1.233` bệnh nhân đủ điều kiện, `303` biến cố AD, `seed=42`, GPU CUDA):
+Toàn bộ `1.805` ảnh MRI (`150` baseline + `1.347` đợt mở rộng + `308` ảnh ưu tiên; convert `308/308 PASS`, khớp **`1.279 / 1.279` = `100%`** mốc MRI trong timeline `after_308`) đã được xuất tại [`results/embeddings/batch_full_cohort_v1/`](../results/embeddings/batch_full_cohort_v1/) và đánh giá bằng bộ thí nghiệm có kiểm soát [`scripts/longitudinal_survival/run_phase3_ablation.py`](../scripts/longitudinal_survival/run_phase3_ablation.py) (5-fold patient-level CV, fit PCA/chuẩn hóa chỉ trong train fold, kèm **Negative Control xáo trộn vector MRI** giữ nguyên `mask_mri` & thời điểm chụp, và **500 lần Paired Patient-Clustered Bootstrap**):
+
+### 4.1. Toàn bộ Cohort MCI (`N = 1.233` bệnh nhân, `303` biến cố AD, `6.577` events)
+
+| Mô hình (5-fold CV) | TD C-index (Mean ± SD) | Landmark 0m C-index | AUC@24m | Landmark 12m C-index | AUC@36m |
+|---|---:|---:|---:|---:|---:|
+| `cox_baseline_clin` (Lâm sàng tĩnh $t=0$) | `0.8105 ± 0.0241` | **`0.8077`** | **`0.8533`** | `0.8134` | `0.8626` |
+| `cox_tv_clin` (Cox động lâm sàng thuần) | `0.8401 ± 0.0258` | `0.7895` | `0.8341` | **`0.8371`** | **`0.8823`** |
+| `cox_tv_mri_pca16` (Cox động + MRI PCA-16) | `0.8389 ± 0.0244` | `0.7874` | `0.8276` | `0.8368` | `0.8821` |
+| `cox_tv_mri_pca32` (Cox động + MRI PCA-32) | `0.8381 ± 0.0239` | `0.7849` | `0.8264` | `0.8346` | `0.8811` |
+| `cox_tv_mri_pca32_shuffled_ctrl` *(Negative Control)* | `0.8356 ± 0.0268` | `0.7872` | `0.8296` | `0.8347` | `0.8804` |
+| `gru_attn_clin` (Causal GRU+Attn lâm sàng thuần) | `0.8488 ± 0.0274` | `0.7741` | `0.8231` | `0.8181` | `0.8601` |
+| `gru_attn_res_gated_pca32` (Res-Gated Multimodal) | **`0.8518 ± 0.0193`** | `0.7732` | `0.8284` | `0.8268` | `0.8708` |
+| `gru_attn_res_gated_pca32_shuffled_ctrl` *(Negative Control)* | `0.8514 ± 0.0195` | `0.7753` | `0.8289` | `0.8264` | `0.8708` |
+
+### 4.2. Tập con Bệnh nhân có MRI (`N = 686` bệnh nhân, `177` biến cố AD)
+
+| Mô hình (5-fold CV) | TD C-index (Mean ± SD) | Landmark 0m C-index | AUC@24m | Landmark 12m C-index | AUC@36m |
+|---|---:|---:|---:|---:|---:|
+| `cox_baseline_clin` (Lâm sàng tĩnh $t=0$) | `0.8439 ± 0.0229` | **`0.8700`** | **`0.9240`** | `0.8374` | `0.8832` |
+| `cox_tv_clin` (Cox động lâm sàng thuần) | `0.8781 ± 0.0247` | `0.8310` | `0.8725` | **`0.8691`** | **`0.9019`** |
+| `cox_tv_mri_pca16` (Cox động + MRI PCA-16) | `0.8763 ± 0.0241` | `0.8359` | `0.8633` | `0.8683` | `0.8987` |
+| `cox_tv_mri_pca32` (Cox động + MRI PCA-32) | `0.8743 ± 0.0253` | `0.8324` | `0.8741` | `0.8671` | `0.8975` |
+| `gru_attn_clin` (Causal GRU+Attn lâm sàng thuần) | **`0.8875 ± 0.0175`** | `0.8248` | `0.8695` | `0.8494` | `0.8906` |
+| `gru_attn_res_gated_pca32` (Res-Gated Multimodal) | `0.8814 ± 0.0185` | `0.7770` | `0.8290` | `0.8527` | `0.8969` |
+| `gru_attn_res_gated_pca32_shuffled_ctrl` *(Negative Control)* | `0.8825 ± 0.0182` | `0.7785` | `0.8344` | `0.8536` | `0.8976` |
+| `cox_tv_mri_only_pca16` *(Chỉ MRI 512D → PCA-16)* | `0.6094 ± 0.0564` | `0.5176` | `0.5175` | `0.6029` | `0.6078` |
+| `cox_tv_mri_only_pca32` *(Chỉ MRI 512D → PCA-32)* | `0.6085 ± 0.0769` | `0.5053` | `0.5306` | `0.6013` | `0.6115` |
+| `gru_attn_mri_only_pca32` *(Chỉ MRI GRU+Attn)* | `0.5562 ± 0.0607` | `0.4886` | `0.5619` | `0.5763` | `0.5880` |
+
+### 4.3. Kết luận khoa học chặt chẽ (Paired Bootstrap & Kaplan-Meier)
+
+1. **Hiệu quả của mô hình động theo thời gian (Longitudinal) đạt ý nghĩa thống kê rất cao ($p < 0,002$):**
+   - Toàn cohort (`N=1.233`): `cox_tv_clin` vượt `cox_baseline_clin` thêm **$\Delta = +0,0282$** (95% CI `[+0,0148, +0,0431]`, $p < 0,002$); `gru_attn_clin` đạt trung bình 5-fold **`0,8488 ± 0,0274`** (vượt `+0,0383` so với baseline tĩnh).
+   - Tập có MRI (`N=686`): `cox_tv_clin` vượt `cox_baseline_clin` thêm **$\Delta = +0,0339$** (95% CI `[+0,0159, +0,0553]`, $p < 0,002$); `gru_attn_clin` đạt **`0,8875 ± 0,0175`**.
+   - **Phân tầng nguy cơ Out-of-Fold tại mốc 12 tháng (`1.089` bệnh nhân còn theo dõi, `266` ca chuyển AD sau tháng 12):** chia 3 nhóm nguy cơ Thấp / Trung bình / Cao tách biệt cực mạnh (`cox_tv_clin`: log-rank $\chi^2 = 337,61$, $p = 4,89 \times 10^{-74}$; `gru_attn_clin`: $\chi^2 = 319,79$, $p = 3,62 \times 10^{-70}$).
+2. **Tín hiệu độc lập và giới hạn của `MedicalNet` đóng băng (được chứng minh bằng đối chứng `Shuffled-MRI`):**
+   - Riêng đặc trưng MRI đóng băng (`cox_tv_mri_only_pca16`) đạt TD C-index **`0,6094 ± 0,0564`** (vượt mức ngẫu nhiên `0,50`, xác nhận lại nhất quán phát hiện từ bộ 149 ca ban đầu).
+   - Khi ghép với chuỗi lâm sàng động, chênh lệch giữa MRI thật và đối chứng `Shuffled-MRI` (giữ nguyên hoàn toàn lịch chụp & `mask_mri`) là **không có ý nghĩa thống kê** (`N=1.233`: $\Delta = +0,0003$, 95% CI `[-0,0009, +0,0016]`, $p = 0,652$; `N=686`: $\Delta = -0,0016$, $p = 0,986$). Điều này chứng minh mức nhích nhẹ `0,8488 → 0,8518` trên toàn cohort bắt nguồn từ hiện tượng **informative MRI-availability confounding** (bệnh nhân ổn định lâu năm mới kịp chụp lặp MRI ở ADNI3: tỷ lệ AD nhóm ≥ 2 MRI chỉ `15,7%` với trung vị theo dõi `84,8` tháng so với `31,7%` ở nhóm 1 MRI).
+   - **Định hướng cải thiện tiếp theo:** thay vì dùng encoder `MedicalNet` đóng băng (pretrained trên 23 tập phân đoạn đa cơ quan tổng quát), bước nghiên cứu tiếp theo nên **fine-tune end-to-end 3D CNN trên `zscore_crop/preprocessed.nii.gz`** hoặc trích xuất **thể tích vùng giải phẫu đặc hiệu Alzheimer (hồi hải mã, thùy thái dương trong)**.
+
+### 4.4. Biểu đồ & Artifact đầu ra
+- Bảng tổng hợp & JSON đầy đủ: [`results/longitudinal_survival/phase3_ablation_table.csv`](../results/longitudinal_survival/phase3_ablation_table.csv), [`results/longitudinal_survival/phase3_ablation_summary.json`](../results/longitudinal_survival/phase3_ablation_summary.json).
+- Biểu đồ (đồng bộ sẵn vào [`scientific_report/figures/longitudinal_survival/`](../scientific_report/figures/longitudinal_survival/)):
+  - [`fig1_model_comparison_td_cindex.png`](../scientific_report/figures/longitudinal_survival/fig1_model_comparison_td_cindex.png) — So sánh 5-fold TD C-index & Shuffled-MRI Control.
+  - [`fig2_landmark_horizon_auc.png`](../scientific_report/figures/longitudinal_survival/fig2_landmark_horizon_auc.png) — Landmark 0m→24m vs 12m→36m ROC-AUC.
+  - [`fig3_kaplan_meier_12m_landmark.png`](../scientific_report/figures/longitudinal_survival/fig3_kaplan_meier_12m_landmark.png) — Đường cong Kaplan-Meier phân tầng nguy cơ tại mốc 12 tháng.
+
+## 5. Lệnh tái lập toàn bộ thí nghiệm
 
 ```bash
-python scripts/longitudinal_survival/run_longitudinal_experiment.py \
-  --timeline data/manifests/master/unified_mci_multimodal_timeline_after_308.csv \
-  --mode clinical_only --epochs 80 --patience 15
+# 1. Chạy toàn bộ bộ đối chứng Phase 3 (5-fold CV + Shuffled-MRI Control + Paired Bootstrap)
+python scripts/longitudinal_survival/run_phase3_ablation.py --epochs 80 --n-boot 500 --seed 42
+
+# 2. Vẽ lại toàn bộ 3 biểu đồ vào results/ và scientific_report/figures/longitudinal_survival/
+python scripts/longitudinal_survival/plot_phase3_results.py
 ```
-
-| Mô hình (5-fold CV, Clinical-only) | Time-Dep C-index | Landmark 0m C-index | Landmark 0m AUC@24m | Landmark 12m C-index | Landmark 12m AUC@36m |
-|---|---:|---:|---:|---:|---:|
-| `cox_baseline` (Lâm sàng tĩnh tại $t=0$) | `0.8105 ± 0.0241` | `0.8077 ± 0.0332` | `0.8533 ± 0.0727` | `0.8134 ± 0.0195` | `0.8626 ± 0.0339` |
-| `cox_time_varying` (Cox động theo thời gian) | `0.8401 ± 0.0258` | `0.7895 ± 0.0243` | `0.8341 ± 0.0622` | **`0.8371 ± 0.0181`** | **`0.8823 ± 0.0295`** |
-| `longitudinal_gru_attention` (GRU+Attn nhân quả) | **`0.8411 ± 0.0284`** | `0.7653 ± 0.0145` | `0.8264 ± 0.0621` | `0.8140 ± 0.0133` | `0.8656 ± 0.0236` |
-
-**Nhận xét bước đầu:** Cập nhật động dữ liệu lâm sàng theo thời gian (`cox_time_varying` và `longitudinal_gru_attention`) giúp tăng rõ rệt Time-Dependent C-index thêm **+0,030** so với mô hình tĩnh tại baseline (`0,8105 → 0,8401–0,8411`). Đây là mốc so sánh chuẩn để đo giá trị gia tăng khi ghép thêm **MRI 512D longitudinal**.
-
----
-
-## 5. Bước tiếp theo ngay khi Colab chạy xong 308 ảnh MRI
-
-1. **Xuất bảng embedding trên Colab (~20 giây):** chạy cell Fast Export để tạo 3 file trong `MyDrive/BTL_Neuroscience_MRI/_exports/batch_full_cohort_v1/`:
-   - `embedding_features_full_cohort.csv`
-   - `mri_index_full_cohort.csv`
-   - `embedding_matrix_full_cohort.npy`
-2. **Tải 3 file đó về máy** và đặt vào `results/embeddings/batch_full_cohort_v1/` (hoặc `data/processed/embeddings/derived/`).
-3. **Chạy so sánh Multimodal & MRI-only trên đúng cùng 5-fold split:**
-   ```bash
-   # So sánh đầy đủ: Cox baseline vs Time-Varying Cox vs Clinical GRU+Attn vs Multimodal (Clinical + MRI 512D) GRU+Attn
-   python scripts/longitudinal_survival/run_longitudinal_experiment.py \
-     --timeline data/manifests/master/unified_mci_multimodal_timeline_after_308.csv \
-     --embeddings-csv results/embeddings/batch_full_cohort_v1/embedding_features_full_cohort.csv \
-     --mode multimodal --epochs 80 --patience 15
-
-   # Đánh giá riêng nhánh MRI-only longitudinal (726 bệnh nhân có MRI)
-   python scripts/longitudinal_survival/run_longitudinal_experiment.py \
-     --timeline data/manifests/master/unified_mci_multimodal_timeline_after_308.csv \
-     --embeddings-csv results/embeddings/batch_full_cohort_v1/embedding_features_full_cohort.csv \
-     --mode mri_only --epochs 80 --patience 15
-   ```
-4. **Cập nhật báo cáo khoa học** ([`scientific_report/`](../scientific_report/)) với bảng kết quả đối chiếu cuối cùng giữa `Clinical-only`, `MRI-only` và `Multimodal Longitudinal Fusion`.

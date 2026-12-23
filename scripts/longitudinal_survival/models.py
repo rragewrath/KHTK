@@ -137,3 +137,91 @@ class LongitudinalMultimodalSurvivalNet(nn.Module):
         u = self.attn(g, valid_mask)
         risk = self.risk_head(u).squeeze(-1)  # (B, T)
         return risk
+
+
+class ResidualGatedMultimodalSurvivalNet(nn.Module):
+    """Clinical-anchored Residual Gated Causal GRU+Attention Survival model.
+
+    Keeps a linear clinical residual skip + causal GRU+Attention clinical backbone
+    (preserving strong baseline/landmark-0m and dynamic clinical performance), and
+    adds a strictly causal, low-variance gated MRI residual branch that only activates
+    once a patient has observed at least one MRI scan (never leaking MRI availability
+    into the clinical branch).
+    """
+
+    def __init__(
+        self,
+        *,
+        clin_dim: int,
+        mri_dim: int = 32,
+        hidden_dim: int = 48,
+        use_mri: bool = True,
+        mri_only: bool = False,
+        num_heads: int = 4,
+        dropout: float = 0.3,
+        mri_dropout: float = 0.4,
+    ) -> None:
+        super().__init__()
+        self.use_mri = bool(use_mri)
+        self.mri_only = bool(mri_only)
+
+        if not self.mri_only:
+            self.clin_skip = nn.Linear(clin_dim, 1)
+            self.clin_encoder = nn.Sequential(
+                nn.Linear(clin_dim, hidden_dim),
+                nn.LayerNorm(hidden_dim),
+                nn.GELU(),
+                nn.Dropout(dropout),
+            )
+            self.clin_gru = nn.GRU(hidden_dim, hidden_dim, num_layers=1, batch_first=True)
+            self.clin_attn = CausalSelfAttentionBlock(hidden_dim, num_heads=num_heads, dropout=dropout)
+            self.clin_head = nn.Linear(hidden_dim, 1)
+        else:
+            self.clin_skip = None
+
+        if self.use_mri:
+            mri_h = max(16, hidden_dim // 2)
+            self.mri_encoder = nn.Sequential(
+                nn.Linear(mri_dim, mri_h),
+                nn.LayerNorm(mri_h),
+                nn.GELU(),
+                nn.Dropout(mri_dropout),
+            )
+            self.mri_gru = nn.GRU(mri_h, mri_h, num_layers=1, batch_first=True)
+            self.mri_head = nn.Linear(mri_h, 1)
+            # Initialize gate small (~0.12) so MRI acts as a smooth residual over clinical
+            self.mri_gate_logit = nn.Parameter(torch.tensor(-2.0, dtype=torch.float32))
+        else:
+            self.mri_encoder = None
+
+    def forward(
+        self,
+        clin: torch.Tensor,
+        mri: torch.Tensor,
+        mask_clin: torch.Tensor,
+        mask_mri: torch.Tensor,
+        valid_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        if not self.mri_only and self.clin_skip is not None:
+            mc = mask_clin.unsqueeze(-1)
+            # Causal carry-forward of clinical features across MRI_ONLY steps
+            # using masked encoder + unidirectional GRU
+            h_c = self.clin_encoder(clin) * mc
+            g_c, _ = self.clin_gru(h_c)
+            u_c = self.clin_attn(g_c, valid_mask)
+            r_clin = self.clin_head(u_c).squeeze(-1) + self.clin_skip(clin).squeeze(-1) * mask_clin
+        else:
+            r_clin = torch.zeros(clin.shape[:2], dtype=clin.dtype, device=clin.device)
+
+        if self.use_mri and self.mri_encoder is not None:
+            mm = mask_mri.unsqueeze(-1)
+            h_m = self.mri_encoder(mri) * mm
+            g_m, _ = self.mri_gru(h_m)
+            r_mri = self.mri_head(g_m).squeeze(-1)
+            has_seen_mri = (torch.cumsum(mask_mri, dim=1) > 0.5).to(clin.dtype)
+            if self.mri_only:
+                return r_mri * has_seen_mri
+            gate = torch.sigmoid(self.mri_gate_logit)
+            return r_clin + gate * has_seen_mri * r_mri
+
+        return r_clin
