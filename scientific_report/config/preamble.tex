@@ -26,8 +26,8 @@
 \usepackage{setspace}
 \setstretch{1.25}
 
-% Khoảng cách đoạn co giãn nhẹ giúp 2 cột cân đối, tránh hở trắng đột ngột
-\setlength{\parskip}{0.4pt plus 1.2pt minus 0.2pt}
+% Khoảng cách giữa các đoạn giúp trang chữ thoáng, dễ đọc mà vẫn cân đối 2 cột
+\setlength{\parskip}{4.5pt plus 1.5pt minus 0.5pt}
 
 % 4. Chống ngắt gạch nối làm vỡ âm tiết tiếng Việt trên lưới 2 cột
 \pretolerance=10000
@@ -112,11 +112,11 @@
 \renewcommand{\dblfloatpagefraction}{0.75}
 \setcounter{dbltopnumber}{2}
 
-\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
-\setlength{\floatsep}{6.5pt plus 1.5pt minus 1.5pt}
-\setlength{\intextsep}{8pt plus 2pt minus 2pt}
-\setlength{\abovecaptionskip}{5pt}
-\setlength{\belowcaptionskip}{3pt}
+\setlength{\textfloatsep}{12pt plus 2.5pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 1.5pt}
+\setlength{\intextsep}{11pt plus 2.5pt minus 2pt}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{4pt}
 
 \AtBeginDocument{%
   \setlength{\abovedisplayskip}{6.5pt plus 1.5pt minus 1.5pt}%
@@ -140,15 +140,15 @@
   \def\@evenfoot{\hfil\footnotesize\thepage\hfil}%
 }
 
-% Loại bỏ \scshape ở tiêu đề mục để không lỗi chữ hoa tiếng Việt có dấu
+% Loại bỏ \scshape ở tiêu đề mục và tăng khoảng thở rõ rệt giữa các mục I, II, III và A, B, C
 \renewcommand\section{\@startsection{section}{1}{\z@}%
-  {1.95ex \@plus 1.1ex \@minus 0.35ex}{0.75ex \@plus 0.35ex \@minus 0.1ex}%
-  {\normalfont\normalsize\centering\bfseries\setstretch{1.08}}}
+  {3.4ex \@plus 1.2ex \@minus 0.4ex}{1.35ex \@plus 0.4ex \@minus 0.15ex}%
+  {\normalfont\normalsize\centering\bfseries\setstretch{1.12}}}
 \renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
-  {1.45ex \@plus 0.8ex \@minus 0.25ex}{0.5ex \@plus 0.25ex \@minus 0.1ex}%
-  {\normalfont\normalsize\itshape\bfseries\setstretch{1.1}}}
+  {2.4ex \@plus 0.9ex \@minus 0.3ex}{0.95ex \@plus 0.3ex \@minus 0.1ex}%
+  {\normalfont\normalsize\itshape\bfseries\setstretch{1.12}}}
 \renewcommand\subsubsection{\@startsection{subsubsection}{3}{\parindent}%
-  {0.7ex \@plus 0.3ex \@minus 0.1ex}{0ex}%
+  {1.2ex \@plus 0.4ex \@minus 0.15ex}{0.3ex}%
   {\normalfont\normalsize\itshape}}
 
 % Chú thích BẢNG (trên bảng, căn giữa, bỏ \scshape) và Hình (dưới hình) chuẩn IEEE
@@ -172,12 +172,12 @@
 \renewenvironment{abstract}{%
   \par\indent\normalfont\@IEEEabskeysecsize\bfseries\upshape\setstretch{1.22}%
   \textit{\abstractname---}\,\ignorespaces
-}{\par\vspace{0.45\baselineskip}}
+}{\par\vspace{0.75\baselineskip}}
 
 \renewenvironment{IEEEkeywords}{%
   \par\indent\normalfont\@IEEEabskeysecsize\bfseries\upshape\setstretch{1.22}%
   \textit{\IEEEkeywordsname---}\,\ignorespaces
-}{\par\vspace{4pt}}
+}{\par\vspace{10pt}}
 \makeatother
 
 \pagestyle{plain}

@@ -13,8 +13,8 @@ Toàn bộ mã nguồn thực nghiệm, bộ kiểm thử đơn vị (\textit{un
 \caption{SIÊU THAM SỐ CHÍNH VÀ MÔI TRƯỜNG THỰC NGHIỆM}
 \label{tab:hyperparams}
 {\scriptsize
-\setstretch{1.14}
-\renewcommand{\arraystretch}{1.14}
+\setstretch{1.10}
+\renewcommand{\arraystretch}{1.08}
 \begin{tabularx}{\columnwidth}{L{0.82} L{1.18}}
 \toprule
 \textbf{Thành phần} & \textbf{Cấu hình chuẩn hóa trong mã nguồn} \\
@@ -35,7 +35,7 @@ Môi trường phần mềm & Python 3.11, PyTorch (CUDA), lifelines 0.30, ONNX 
 \end{table}
 
 \textbf{Quy trình tái lập chuẩn (4 lệnh cốt lõi từ thư mục gốc dự án):}
-\begin{enumerate}[leftmargin=1.35em, itemsep=2.5pt, topsep=2pt, parsep=0pt]
+\begin{enumerate}[leftmargin=1.35em, itemsep=1.2pt, topsep=1.5pt, parsep=0pt]
     \item \raggedright Benchmark MedicalNet + Shuffled-MRI Control:\\
     {\scriptsize\texttt{python scripts/longitudinal\_survival/run\_phase3\_ablation.py --epochs 80 --n-boot 500 --seed 42}}
     \item \raggedright Benchmark chuỗi lâm sàng (21D) + IPCW IBS \& Hazard Ratios:\\
