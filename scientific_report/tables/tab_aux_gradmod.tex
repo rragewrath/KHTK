@@ -1,0 +1,33 @@
+% ==============================================================================
+% tables/tab_aux_gradmod.tex
+% Bảng V: Kiểm chứng 4 chiều cho Phương án A (Aux MRI Survival Loss + GradMod)
+% Nguồn: results/longitudinal_survival/fusion_improvements_summary.json (seed=42)
+% ==============================================================================
+
+\begin{table}[!t]
+\centering
+\caption{KIỂM CHỨNG 4 CHIỀU CHO CƠ CHẾ AUX-LOSS + GRADMOD TRÊN SYNTHSEG 2.0 (5-FOLD CV, 500 BOOTSTRAP OOF)}
+\label{tab:aux_gradmod}
+{\scriptsize
+\setstretch{1.12}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\columnwidth}{L{0.85} C{0.48} C{0.65} C{0.42} C{0.40}}
+\toprule
+\textbf{Kịch bản / Cấu hình} & \textbf{$\Delta_{\text{OOF}}$ vs Clin} & \textbf{$\Delta_{\text{OOF}}$ vs Shuf ($p_1 / p_2$)} & \textbf{Đầu MRI} & \textbf{Nhóm \texttt{NO\_MRI}\textsuperscript{a}} \\
+\midrule
+\multicolumn{5}{l}{\textit{A. Sàng lọc sớm -- Nhóm có MRI ($N = 686$; \texttt{clin\_only}: TD $0.7629$)}} \\
+Res-Gated nền & $+0.0245$ & $+0.0337$ ($<0.002$) & 0.6815 & --- \\
+\textbf{Aux-Loss + GradMod} & \textbf{$+0.0430$}\textsuperscript{*} & \textbf{$+0.0220$ ($<0.002$)} & \textbf{0.6972} & --- \\
+\midrule
+\multicolumn{5}{l}{\textit{B. Sàng lọc sớm -- Toàn quần thể ($N = 1{,}233$; \texttt{NO\_MRI}: $0.7095$ / $0.1594$)}} \\
+Res-Gated nền & $-0.0280$ & $-0.0121$ ($0.994$) & 0.6866 & $0.6946$ / $0.1628$ \\
+\textbf{Aux-Loss + GradMod} & \textbf{$+0.0142$} & \textbf{$+0.0058$ ($0.004 / 0.008$)} & \textbf{0.6832} & \textbf{$0.7084$ / $0.1579$} \\
+\midrule
+\multicolumn{5}{l}{\textit{C. Lâm sàng đầy đủ -- Toàn quần thể ($N = 1{,}233$; \texttt{NO\_MRI}: $0.7879$ / $0.1369$)}} \\
+Res-Gated nền & $-0.0075$ & $+0.0002$ ($0.438$) & 0.6622 & $0.7758$ / $0.1415$ \\
+\textbf{Aux-Loss + GradMod} & $-0.0024$ & \textbf{$+0.0049$ ($0.026 / 0.052$)} & \textbf{0.6917} & \textbf{$0.7838$ / $0.1360$} \\
+\bottomrule
+\multicolumn{5}{p{0.96\columnwidth}}{\textsuperscript{a}\scriptsize Chấm riêng 547 bệnh nhân không có MRI: \textit{TD C-index / LM12 IPCW IBS} (IBS thấp hơn = tốt hơn). \textsuperscript{*}CI 95\% hai phía vs Clin $[+0.0158, +0.0696]$ ($p_1 < 0.002$); thắng Real $>$ Shuffled trên 5/5 tầng ở cả hai tập sàng lọc sớm và 4/5 tầng ở lâm sàng đầy đủ.}
+\end{tabularx}
+}
+\end{table}

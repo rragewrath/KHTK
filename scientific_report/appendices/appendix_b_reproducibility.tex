@@ -25,6 +25,7 @@ Tối ưu hóa mạng sâu & AdamW, $\text{lr} = 10^{-3}$, weight decay $3 \time
 Dừng sớm (Early-stop) & Tách 20\% tập train làm validation, \texttt{patience = 15} \\
 Kiến trúc chuỗi & GRU ($d=48$; nhánh MRI Res-Gated $d_m=24$) + Causal Attention (4 đầu) \\
 Đối chứng DeepSurv MLP & 2 tầng ẩn $64 \to 32 \to 1$ (LayerNorm, GELU, Dropout $0.30$) + kết nối tắt tuyến tính \\
+Aux-Loss + GradMod & $\lambda_{\text{aux}} = 0.35$ trên đầu MRI ($\tilde{m}^{\text{mri}}=1$); điều tiết gradient lâm sàng $\eta_c \in [0.55, 1.0]$ \\
 Dropout & $0.30$ (lâm sàng \& Dual-Attention); $0.45$ (nhánh MRI Res-Gated) \\
 Giảm chiều MedicalNet & PCA-16 (TV-Cox), PCA-32 (GRU), khớp riêng trong tầng train \\
 Chuẩn hóa SynthSeg 2.0 & Z-score cắt biên $[-8, 8]$, khớp duy nhất tầng train \\
@@ -35,7 +36,7 @@ Môi trường phần mềm & Python 3.11, PyTorch (CUDA), lifelines 0.30, ONNX 
 }
 \end{table}
 
-\textbf{Quy trình tái lập chuẩn (4 lệnh cốt lõi từ thư mục gốc dự án):}
+\textbf{Quy trình tái lập chuẩn (5 lệnh cốt lõi từ thư mục gốc dự án):}
 {\small\setstretch{1.14}
 \begin{enumerate}[leftmargin=1.35em, itemsep=0.5pt, topsep=1pt, parsep=0pt]
     \item \raggedright Benchmark MedicalNet + Shuffled-MRI Control:\\
@@ -46,6 +47,8 @@ Môi trường phần mềm & Python 3.11, PyTorch (CUDA), lifelines 0.30, ONNX 
     {\scriptsize\texttt{python scripts/longitudinal\_survival/run\_synthseg\_experiment.py --epochs 80 --n-boot 500 --seed 42}}
     \item \raggedright Đối chứng Masked Mean và Masked Attention (Dual-Attention 3 nguồn):\\
     {\scriptsize\texttt{python -m scripts.longitudinal\_survival.fusion.run\_experiment}}
+    \item \raggedright Kiểm chứng 4 chiều cho \textit{Aux-Loss + GradMod} (kèm nhóm \texttt{NO\_MRI}):\\
+    {\tiny\texttt{python scripts/longitudinal\_survival/run\_multimodal\_fusion\_improvements.py --seed 42}}
 \end{enumerate}
 
 Toàn bộ bộ kiểm thử không rò rỉ dữ liệu trong \texttt{tests/} đều vượt qua 100\% trước khi đóng băng kết quả.

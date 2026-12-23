@@ -53,4 +53,11 @@ trong đó $w_g$ được khởi tạo ở $-2.0$ ($\sigma(w_g) \approx 0.12$) g
 \end{equation}
 trong đó $\mathcal{E} = \{i : E_i = 1\}$ là tập các bệnh nhân xảy ra biến cố AD tại $T_e$, $\Rset(T_e) = \{j : T_j^{\text{obs}} \ge T_e\}$ là tập nguy cơ tại đúng $T_e$, và $r_j(T_e^-)$ là điểm rủi ro mới nhất của bệnh nhân $j$ từ các mốc $t_{j,k} \le T_e$. Do mỗi tầng huấn luyện nội bộ chỉ gồm khoảng $789$ bệnh nhân (sau tách 20\% validation từ ~986 bệnh nhân huấn luyện), toàn bộ mạng sâu đều được huấn luyện \textbf{toàn lô (\textit{full-batch})}: mỗi bước cập nhật tính chính xác tập nguy cơ $\Rset(T_e)$ trên toàn bộ tập huấn luyện nội bộ, tránh nhiễu gradient do thiếu biến cố ở mini-batch nhỏ.
 
+\textit{\textbf{Hàm mất mát phụ cho MRI và điều tiết gradient (Aux-Loss + GradMod):}} Trong hợp nhất cổng dư~\eqref{eq:res_gated_fusion}, nhánh lâm sàng thường hội tụ nhanh hơn nhiều khiến nhánh MRI bị ``đói gradient'' (\textit{modality laziness}). Để ép nhánh MRI tự học tín hiệu sống còn mạnh mà không tăng số tham số mô hình, chúng tôi bổ sung biến thể huấn luyện kết hợp hàm mất mát TD-Cox phụ trực tiếp lên đầu rủi ro MRI (tính trên các mốc đã có ảnh $\tilde{m}^{\text{mri}}_{i,k}=1$):
+\begin{equation}
+    \Loss_{\text{total}}(\theta) = \Loss_{\text{TD-Cox}}(r) + \lambda_{\text{aux}}\,\Loss_{\text{TD-Cox}}\bigl(r^{\text{mri}} \mid \tilde{m}^{\text{mri}}=1\bigr),
+    \label{eq:aux_loss}
+\end{equation}
+với $\lambda_{\text{aux}} = 0.35$, đồng thời điều tiết nhẹ gradient nhánh lâm sàng theo hệ số $\eta_c = \operatorname{clip}\bigl(\Loss_{\text{TD-Cox}}(r^{\text{clin}}) / \Loss_{\text{TD-Cox}}(r^{\text{mri}}),\; 0.55,\; 1.0\bigr)$ khi nhánh lâm sàng đang giảm mất mát nhanh hơn nhánh MRI.
+
 \textit{\textbf{Kiểm chứng chống nhiễu bằng Shuffled-MRI Control và Bootstrap ghép cặp:}} Nhằm trả lời chặt chẽ RQ3 và loại trừ khả năng mô hình chỉ học dấu hiệu gián tiếp từ lịch trình chụp ảnh (\textit{informative visit/MRI availability}), mọi mô hình đa phương thức đều chạy song song với đối chứng \textit{Shuffled-MRI Control}: giữ nguyên chuỗi lâm sàng, mặt nạ $\mmri_{i,k}$ và thời điểm chụp ảnh, nhưng hoán vị ngẫu nhiên vector MRI giữa các bệnh nhân trong cùng tập. Một mô hình đa phương thức chỉ được coi là có bằng chứng khai thác tín hiệu thực từ nội dung ảnh MRI khi vượt qua đối chứng xáo trộn trên kiểm định \textit{paired bootstrap} theo bệnh nhân.
