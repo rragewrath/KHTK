@@ -160,8 +160,8 @@ def generate_all_vietnamese_figures() -> None:
     for ax, (p3_cohort, ss_cohort, title) in zip(
         axes,
         [
-            ("full_mci_N1233", "full_mci", "Toàn quần thể MCI (N = 1,233)"),
-            ("mri_present_N686", "mri_present", "Nhóm có ảnh MRI (N = 686)"),
+            ("full_mci_N1233", "full_mci", "Toàn quần thể MCI (N = 1,233)\nLM0: 68 AD | LM12: 128 AD"),
+            ("mri_present_N686", "mri_present", "Nhóm có ảnh MRI (N = 686)\nLM0: 15 AD (1–5/fold) | LM12: 67 AD"),
         ],
     ):
         v0_list, v12_list, lbls = [], [], []
