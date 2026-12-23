@@ -18,6 +18,7 @@ on each subject's exact chronological timeline:
 
 from __future__ import annotations
 
+import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -100,7 +101,10 @@ def _attach_scores(
     return visits
 
 
-def build_unified_timeline() -> dict:
+def build_unified_timeline(cohort: str = "downloaded") -> dict:
+    if cohort not in ("downloaded", "after_308"):
+        raise ValueError(f"Unsupported cohort={cohort!r}; expected 'downloaded' or 'after_308'.")
+
     dx = pd.read_csv(RAW_CLIN / "DXSUM_29Nov2026.csv", low_memory=False)
     dx["RID_num"] = pd.to_numeric(dx["RID"], errors="coerce")
     dx["dt"] = pd.to_datetime(dx["EXAMDATE"], errors="coerce")
@@ -136,7 +140,11 @@ def build_unified_timeline() -> dict:
     mri_master["img_dt"] = pd.to_datetime(mri_master["image_date"], errors="coerce")
     mri_master["nid"] = mri_master["image_id"].str.strip().str.lstrip("I")
 
-    dl_mri = mri_master[mri_master["is_downloaded"].str.lower() == "true"].copy()
+    mri_flag_col = "is_downloaded" if cohort == "downloaded" else "is_available_after_308"
+    dl_mri = mri_master[mri_master[mri_flag_col].str.lower() == "true"].copy()
+    if cohort == "after_308":
+        missing_folder = dl_mri["local_dataset_folder"].isna() | (dl_mri["local_dataset_folder"].astype(str).str.strip() == "")
+        dl_mri.loc[missing_folder, "local_dataset_folder"] = "ADNI3_PRIORITY_308"
     dl_mci_rids = set(dl_mri["RID_num"].dropna()) & set(first_mci_dt.index)
     target_rids = (surv_rids | dl_mci_rids) & set(first_mci_dt.index)
 
@@ -399,12 +407,20 @@ def build_unified_timeline() -> dict:
     assert (tl_df["mri_nearest_dx"] != "Dementia").all(), "LEAKAGE: Dementia-paired MRI found in timeline!"
     assert (tl_df["months_from_first_mci"] >= 0.0).all(), "LEAKAGE: Negative months_from_first_mci found!"
 
-    tl_csv = MASTER_DIR / "unified_mci_multimodal_timeline_downloaded.csv"
+    if cohort == "downloaded":
+        tl_csv = MASTER_DIR / "unified_mci_multimodal_timeline_downloaded.csv"
+        ids_txt_name = "unified_mci_co_filtered_1493_image_ids.txt"
+        summary_json_path = MASTER_DIR / "unified_mci_multimodal_timeline_summary.json"
+    else:
+        tl_csv = MASTER_DIR / "unified_mci_multimodal_timeline_after_308.csv"
+        ids_txt_name = "unified_mci_co_filtered_after_308_image_ids.txt"
+        summary_json_path = MASTER_DIR / "unified_mci_multimodal_timeline_after_308_summary.json"
+
     tl_df.to_csv(tl_csv, index=False)
 
-    # Save exact co-filtered clean MRI IDs (both all 1,493 kept & primary-per-event deduplicated)
+    # Save exact co-filtered clean MRI IDs
     all_kept_nids = sorted(mri_clean["nid"].dropna().unique(), key=lambda x: int(x) if x.isdigit() else 0)
-    (MASTER_DIR / "unified_mci_co_filtered_1493_image_ids.txt").write_text(",".join(all_kept_nids) + "\n", encoding="utf-8")
+    (MASTER_DIR / ids_txt_name).write_text(",".join(all_kept_nids) + "\n", encoding="utf-8")
 
     # Patient-level summary
     pt_has_mri = tl_df.groupby("RID")["mask_mri"].max()
@@ -413,6 +429,7 @@ def build_unified_timeline() -> dict:
 
     summary = {
         "recorded_utc": datetime.now(timezone.utc).isoformat(),
+        "cohort": cohort,
         "participant_identifiers_included": False,
         "merge_policy": {
             "mri_to_clin_merge_days": MRI_TO_CLIN_MERGE_DAYS,
@@ -445,10 +462,10 @@ def build_unified_timeline() -> dict:
         },
         "outputs": {
             "timeline_csv": tl_csv.name,
-            "co_filtered_mri_ids_txt": "unified_mci_co_filtered_1493_image_ids.txt",
+            "co_filtered_mri_ids_txt": ids_txt_name,
         },
     }
-    (MASTER_DIR / "unified_mci_multimodal_timeline_summary.json").write_text(
+    summary_json_path.write_text(
         json.dumps(summary, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
@@ -456,4 +473,7 @@ def build_unified_timeline() -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(build_unified_timeline(), indent=2, sort_keys=True))
+    parser = argparse.ArgumentParser(description="Build unified co-filtered longitudinal MCI clinical+MRI timeline.")
+    parser.add_argument("--cohort", choices=("downloaded", "after_308"), default="downloaded")
+    args = parser.parse_args()
+    print(json.dumps(build_unified_timeline(cohort=args.cohort), indent=2, sort_keys=True))

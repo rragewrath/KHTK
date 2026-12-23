@@ -200,14 +200,16 @@ class TestColabBaseline150NotebookLogic(unittest.TestCase):
         from scripts.portable_pipeline import run_portable_source_preflight
         from scripts.runtime_config import load_runtime_config
 
+        nifti_dir = REPO_ROOT / "data" / "processed" / "mri" / "nifti" / "ADNI3_BASELINE_DOWNLOAD_V1"
+        if not nifti_dir.is_dir() or not any(nifti_dir.glob("*/volume.nii.gz")):
+            self.skipTest("Heavy local ADNI3_BASELINE_DOWNLOAD_V1 NIfTI volumes not present in clean repo.")
+
         df = self.load_baseline_150(REPO_ROOT)
         with tempfile.TemporaryDirectory() as tmp:
             cfg = load_runtime_config(
                 overrides={
                     "repo_root": str(REPO_ROOT),
-                    "input_root": str(
-                        REPO_ROOT / "data" / "processed" / "mri" / "nifti" / "ADNI3_BASELINE_DOWNLOAD_V1"
-                    ),
+                    "input_root": str(nifti_dir),
                     "output_root": tmp,
                     "batch_namespace": "test_preflight_ns",
                 }
@@ -219,6 +221,10 @@ class TestColabBaseline150NotebookLogic(unittest.TestCase):
         self.assertEqual(metrics["metadata_ok"], 2)
 
     def test_cell6_selects_4_distinct_diverse_pilots_without_id_leak(self) -> None:
+        nifti_dir = REPO_ROOT / "data" / "processed" / "mri" / "nifti" / "ADNI3_BASELINE_DOWNLOAD_V1"
+        if not nifti_dir.is_dir() or not any(nifti_dir.glob("*/volume.nii.gz")):
+            self.skipTest("Heavy local ADNI3_BASELINE_DOWNLOAD_V1 NIfTI volumes not present in clean repo.")
+
         candidates_150 = self.load_baseline_150(REPO_ROOT)
         pilot_df, slots = self.select_diverse_pilots(REPO_ROOT, candidates_150)
 
@@ -250,6 +256,10 @@ class TestColabBaseline150NotebookLogic(unittest.TestCase):
             self.assertNotIn(str(row["case_key"]), serialized)
 
     def test_cell7_historical_comparison_reads_5_trees_and_pca_matrix(self) -> None:
+        proc = REPO_ROOT / "data" / "processed"
+        if not (proc / "mri" / "additional_volume_candidates_unclassified" / "cases").is_dir():
+            self.skipTest("Heavy local historical preprocessed NIfTI trees not present in clean repo.")
+
         pca_doc = json.loads(
             (REPO_ROOT / "data" / "processed" / "metadata" / "derived" / "pca_transform_manifest_149.json").read_text(
                 encoding="utf-8"
@@ -257,7 +267,6 @@ class TestColabBaseline150NotebookLogic(unittest.TestCase):
         )
         pca_rec = pca_doc["records"][0]
         ck = str(pca_rec["case_key"])
-        proc = REPO_ROOT / "data" / "processed"
 
         with tempfile.TemporaryDirectory() as tmp:
             sample_root = Path(tmp) / "sample_case"

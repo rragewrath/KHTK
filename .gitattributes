@@ -1,0 +1,9 @@
+# Preserve exact bytes/LF for SHA-256 pinned scripts and cross-platform consistency
+assets/public/synthstrip/mri_synthstrip -text
+*.sh text eol=lf
+*.nii.gz binary
+*.pt binary
+*.pth binary
+*.npy binary
+*.pdf binary
+*.png binary

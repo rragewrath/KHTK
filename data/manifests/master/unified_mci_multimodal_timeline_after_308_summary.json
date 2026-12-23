@@ -1,0 +1,42 @@
+{
+  "anti_leakage_checks": {
+    "at_or_post_ad_clinical_visits_dropped": 1285,
+    "dementia_clinical_visits_in_timeline": 0,
+    "dementia_paired_mris_in_timeline": 0,
+    "empty_clinical_visits_dropped": 22,
+    "mri_dropped_at_or_post_dementia": 46,
+    "mri_dropped_paired_with_dementia_visit": 25,
+    "mri_dropped_pre_mci": 50,
+    "pre_mci_clinical_visits_dropped": 268
+  },
+  "cohort": "after_308",
+  "merge_policy": {
+    "causal_event_timestamp": "max(clin_dt, mri_dt)",
+    "merge_distinct_mri_dates": false,
+    "mri_to_clin_merge_days": 30,
+    "same_day_repeat_grouping_days": 0
+  },
+  "outputs": {
+    "co_filtered_mri_ids_txt": "unified_mci_co_filtered_after_308_image_ids.txt",
+    "timeline_csv": "unified_mci_multimodal_timeline_after_308.csv"
+  },
+  "participant_identifiers_included": false,
+  "recorded_utc": "2026-12-23T07:30:36.066889+00:00",
+  "timeline_totals": {
+    "co_filtered_clean_mri_scans_total": 1789,
+    "events_by_modality": {
+      "CLIN_AND_MRI": 1025,
+      "CLIN_ONLY": 5298,
+      "MRI_ONLY": 254
+    },
+    "patients_clinical_only": 558,
+    "patients_with_ad_conversion_event": 303,
+    "patients_with_followup_time_gt0": 1233,
+    "patients_with_longitudinal_clinical_ge2": 1200,
+    "patients_with_longitudinal_mri_events_ge2": 254,
+    "patients_with_mri": 726,
+    "primary_mri_events_in_timeline": 1279,
+    "total_patients": 1284,
+    "total_timeline_events": 6577
+  }
+}
