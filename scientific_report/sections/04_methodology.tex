@@ -58,6 +58,6 @@ trong đó $\mathcal{E} = \{i : E_i = 1\}$ là tập các bệnh nhân xảy ra 
     \Loss_{\text{total}}(\theta) = \Loss_{\text{TD-Cox}}(r) + \lambda_{\text{aux}}\,\Loss_{\text{TD-Cox}}\bigl(r^{\text{mri}} \mid \tilde{m}^{\text{mri}}=1\bigr),
     \label{eq:aux_loss}
 \end{equation}
-với $\lambda_{\text{aux}} = 0.35$, đồng thời điều tiết nhẹ gradient nhánh lâm sàng theo hệ số $\eta_c = \operatorname{clip}\bigl(\Loss_{\text{TD-Cox}}(r^{\text{clin}}) / \Loss_{\text{TD-Cox}}(r^{\text{mri}}),\; 0.55,\; 1.0\bigr)$ khi nhánh lâm sàng đang giảm mất mát nhanh hơn nhánh MRI.
+với $\lambda_{\text{aux}} = 0.35$, đồng thời điều tiết gradient nhánh lâm sàng theo hệ số $\eta_c = \operatorname{clip}(\Loss_{\text{clin}} / \Loss_{\text{mri}},\; 0.55,\; 1.0)$ khi nhánh lâm sàng hội tụ nhanh hơn nhánh MRI.
 
 \textit{\textbf{Kiểm chứng chống nhiễu bằng Shuffled-MRI Control và Bootstrap ghép cặp:}} Nhằm trả lời chặt chẽ RQ3 và loại trừ khả năng mô hình chỉ học dấu hiệu gián tiếp từ lịch trình chụp ảnh (\textit{informative visit/MRI availability}), mọi mô hình đa phương thức đều chạy song song với đối chứng \textit{Shuffled-MRI Control}: giữ nguyên chuỗi lâm sàng, mặt nạ $\mmri_{i,k}$ và thời điểm chụp ảnh, nhưng hoán vị ngẫu nhiên vector MRI giữa các bệnh nhân trong cùng tập. Một mô hình đa phương thức chỉ được coi là có bằng chứng khai thác tín hiệu thực từ nội dung ảnh MRI khi vượt qua đối chứng xáo trộn trên kiểm định \textit{paired bootstrap} theo bệnh nhân.
