@@ -128,44 +128,55 @@ def generate_all_vietnamese_figures() -> None:
     _save_both(fig, "fig1_model_comparison_td_cindex")
 
     # ==========================================================================
-    # FIG 2: Landmark 0m (AUC@24m) vs Landmark 12m (AUC@36m) — Full 2-col
+    # FIG 2: Landmark 0m (AUC@24m) vs Landmark 12m (AUC@36m) — incl. SynthSeg 2.0
     # ==========================================================================
-    focus_models = [
-        ("cox_baseline_clin", "Cox tĩnh\n(t=0)"),
-        ("cox_tv_clin", "TV-Cox\n(Lâm sàng)"),
-        ("cox_tv_mri_pca16", "TV-Cox\n+MedNet"),
-        ("gru_attn_clin", "GRU+Attn\n(Lâm sàng)"),
-        ("gru_attn_res_gated_pca32", "Res-Gated\n+MedNet"),
+    focus_specs = [
+        ("p3", "cox_baseline_clin", "Cox tĩnh\n(t=0)"),
+        ("p3", "cox_tv_clin", "TV-Cox\n(Lâm sàng)"),
+        ("ss", "cox_tv_clin_plus_synthseg", "TV-Cox\n+SynthSeg"),
+        ("p3", "gru_attn_clin", "GRU+Attn\n(Lâm sàng)"),
+        ("p3", "gru_attn_res_gated_pca32", "Res-Gated\n+MedNet"),
+        ("ss", "gru_attn_res_gated_synthseg", "Res-Gated\n+SynthSeg"),
     ]
-    focus_keys = [k for k, _ in focus_models]
-    focus_lbls = [lbl for _, lbl in focus_models]
 
-    fig, axes = plt.subplots(1, 2, figsize=(10.6, 3.95), sharey=True)
-    for ax, (cohort_key, title) in zip(
+    fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.05), sharey=True)
+    for ax, (p3_cohort, ss_cohort, title) in zip(
         axes,
         [
-            ("full_mci_N1233", "Toàn quần thể MCI (N = 1,233)"),
-            ("mri_present_N686", "Nhóm có ảnh MRI (N = 686)"),
+            ("full_mci_N1233", "full_mci", "Toàn quần thể MCI (N = 1,233)"),
+            ("mri_present_N686", "mri_present", "Nhóm có ảnh MRI (N = 686)"),
         ],
     ):
-        sub = p3[(p3["cohort"] == cohort_key) & (p3["model"].isin(focus_keys))].copy()
-        sub["ord"] = sub["model"].map({k: i for i, k in enumerate(focus_keys)})
-        sub = sub.sort_values("ord")
-        x = np.arange(len(sub))
-        w = 0.36
-        ax.bar(x - w / 2, sub["lm0_auc24_mean"], width=w, label="Mốc 0 tháng → AUC 24m", color="#5f6368", alpha=0.88)
-        ax.bar(x + w / 2, sub["lm12_auc36_mean"], width=w, label="Mốc 12 tháng → AUC 36m", color="#1a73e8", alpha=0.92)
-        ax.set_xticks(x)
-        ax.set_xticklabels(focus_lbls, fontsize=10.2)
-        ax.set_ylim(0.76, 0.965)
-        ax.set_title(title, fontweight="bold", fontsize=12.0, pad=6)
-        for xi, (v0, v12) in enumerate(zip(sub["lm0_auc24_mean"], sub["lm12_auc36_mean"])):
-            ax.text(xi - w / 2, v0 + 0.004, f"{v0:.3f}", ha="center", va="bottom", fontsize=9.5, fontweight="bold")
-            ax.text(xi + w / 2, v12 + 0.004, f"{v12:.3f}", ha="center", va="bottom", fontsize=9.5, fontweight="bold")
+        v0_list, v12_list, lbls = [], [], []
+        for src, mkey, lbl in focus_specs:
+            df_src = p3 if src == "p3" else ss
+            ckey = p3_cohort if src == "p3" else ss_cohort
+            row = df_src[(df_src["cohort"] == ckey) & (df_src["model"] == mkey)].iloc[0]
+            v0_list.append(float(row["lm0_auc24_mean"]))
+            v12_list.append(float(row["lm12_auc36_mean"]))
+            lbls.append(lbl)
 
-    axes[0].set_ylabel("ROC-AUC trung bình 5-fold", fontsize=11.5)
+        x = np.arange(len(lbls))
+        w = 0.37
+        c0 = ["#5f6368" if "SynthSeg" not in l else "#188038" for l in lbls]
+        c12 = ["#1a73e8" if "SynthSeg" not in l else "#0b57d0" for l in lbls]
+        ax.bar(x - w / 2, v0_list, width=w, label="Mốc 0 tháng → AUC@24m", color="#5f6368", alpha=0.86)
+        bars12 = ax.bar(x + w / 2, v12_list, width=w, label="Mốc 12 tháng → AUC@36m", color=c12, alpha=0.92)
+        for idx_b, l in enumerate(lbls):
+            if "SynthSeg" in l:
+                bars12[idx_b].set_edgecolor("#102542")
+                bars12[idx_b].set_linewidth(1.1)
+        ax.set_xticks(x)
+        ax.set_xticklabels(lbls, fontsize=9.6)
+        ax.set_ylim(0.75, 0.965)
+        ax.set_title(title, fontweight="bold", fontsize=11.8, pad=6)
+        for xi, (v0, v12) in enumerate(zip(v0_list, v12_list)):
+            ax.text(xi - w / 2, v0 + 0.004, f"{v0:.3f}", ha="center", va="bottom", fontsize=8.8, fontweight="bold")
+            ax.text(xi + w / 2, v12 + 0.004, f"{v12:.3f}", ha="center", va="bottom", fontsize=8.8, fontweight="bold")
+
+    axes[0].set_ylabel("ROC-AUC trung bình 5-fold", fontsize=11.4)
     axes[0].legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.92)
-    fig.tight_layout(w_pad=1.6)
+    fig.tight_layout(w_pad=1.5)
     _save_both(fig, "fig2_landmark_horizon_auc")
 
     # ==========================================================================
@@ -175,7 +186,7 @@ def generate_all_vietnamese_figures() -> None:
     for ax, (prefix, model_key, title) in zip(
         axes,
         [
-            ("full", "cox_tv_clin", "TV-Cox (Lâm sàng động) tại mốc 12 tháng"),
+            ("full", "cox_tv_clin", "TV-Cox (Chuỗi lâm sàng) tại mốc 12 tháng"),
             ("full", "gru_attn_clin", "GRU + Causal Attention tại mốc 12 tháng"),
         ],
     ):
@@ -261,7 +272,7 @@ def generate_all_vietnamese_figures() -> None:
     axes[0].set_yticklabels([feat_vi.get(f, f) for f in top["feature"]], fontsize=10.4)
     axes[0].invert_yaxis()
     axes[0].set_xlabel("Tỷ số nguy cơ (HR) / 1 ĐLC (TB & CI 95%)", fontsize=11.0)
-    axes[0].set_title("A. Top 10 yếu tố lâm sàng động (TV-Cox)", fontweight="bold", fontsize=11.8, pad=6)
+    axes[0].set_title("A. Top 10 yếu tố lâm sàng theo thời gian (TV-Cox)", fontweight="bold", fontsize=11.8, pad=6)
 
     models_out = dyn_summary["models"]
     order = [

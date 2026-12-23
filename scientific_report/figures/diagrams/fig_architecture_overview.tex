@@ -1,7 +1,7 @@
 % ==============================================================================
 % figures/diagrams/fig_architecture_overview.tex
 % Sơ đồ vector TikZ 100% tiếng Việt minh họa kiến trúc tổng thể hệ thống KHTK.
-% Thiết kế gọn, sắc nét, chiều rộng vừa khít 2 cột (figure* trên A4).
+% Khớp chính xác 100% với mã nguồn (không có N4/APOE4/PCA-R04 nội bộ).
 % ==============================================================================
 
 \begin{tikzpicture}[
@@ -21,67 +21,67 @@
 ]
 
 % Cột 1: Nguồn dữ liệu bất đồng bộ
-\node[clinbox, text width=3.2cm] (clin_in) {%
-  \textbf{Chuỗi Lâm sàng Động}\\
-  {\scriptsize MMSE, ADAS13, CDR-SB, FAQ,}\\
-  {\scriptsize APOE4, $\Delta$ nền \& vận tốc/năm}
+\node[clinbox, text width=3.25cm] (clin_in) {%
+  \textbf{Chuỗi Lâm sàng}\\
+  {\scriptsize 6 thang đo (MMSE, ADAS13/11,}\\
+  {\scriptsize CDR-SB/G, FAQ) + 3 nền (17D/21D)}
 };
 
-\node[mribox, text width=3.2cm, below=7mm of clin_in] (mri_in) {%
+\node[mribox, text width=3.25cm, below=7mm of clin_in] (mri_in) {%
   \textbf{Ảnh MRI Não 3D (T1w)}\\
-  {\scriptsize Tiền xử lý: SynthStrip, N4ITK,}\\
-  {\scriptsize PCA/R04 (1,279/1,279 mốc)}
+  {\scriptsize SynthStrip + PCA về MNI152}\\
+  {\scriptsize ($1\text{ mm}^3$ RAS; 1,279 mốc MRI)}
 };
 
 % Cột 2: Mã hóa phương thức
-\node[clinbox, text width=3.1cm, right=6.5mm of clin_in] (clin_enc) {%
+\node[clinbox, text width=3.15cm, right=6.2mm of clin_in] (clin_enc) {%
   \textbf{Bộ mã hóa Lâm sàng}\\
-  {\scriptsize Chuẩn hóa trong tầng CV}\\
+  {\scriptsize Chuẩn hóa riêng từng tầng CV}\\
   {\scriptsize MLP + LayerNorm + GELU}
 };
 
-\node[mribox, text width=3.1cm, right=6.5mm of mri_in] (mri_enc) {%
+\node[mribox, text width=3.15cm, right=6.2mm of mri_in] (mri_enc) {%
   \textbf{Đối chứng 2 Nhánh 3D DL}\\
-  {\scriptsize • SynthSeg 2.0 (3D U-Net, 15D)}\\
-  {\scriptsize • MedicalNet (3D ResNet, 512D)}
+  {\scriptsize • SynthSeg 2.0 (nguyên đầu, 15D)}\\
+  {\scriptsize • MedicalNet (Z-score, 512D)}
 };
 
 % Hộp đối chứng âm tính phía dưới nhánh MRI
-\node[ctrlbox, text width=3.1cm, below=4.5mm of mri_enc] (shuffle) {%
+\node[ctrlbox, text width=3.15cm, below=4.5mm of mri_enc] (shuffle) {%
   \textbf{Shuffled-MRI Control}\\
   {\scriptsize Hoán vị ảnh MRI giữ nguyên}\\
   {\scriptsize mặt nạ $\mmri_{i,k}$ \& lâm sàng}
 };
 
 % Cột 3: Hợp nhất đa phương thức
-\node[corebox, text width=3.2cm] (fusion) at ($(clin_enc.east)!0.5!(mri_enc.east) + (2.35cm, 0)$) {%
+\node[corebox, text width=3.25cm] (fusion) at ($(clin_enc.east)!0.5!(mri_enc.east) + (2.35cm, 0)$) {%
   \textbf{Hợp nhất có Mặt nạ}\\
-  {\scriptsize • Residual Gated Fusion}\\
-  {\scriptsize • Mở rộng: Masked Modality}\\
-  {\scriptsize \phantom{• }Attention ($\mclin_{i,k}, \mmri_{i,k}, \dt$)}
+  {\scriptsize • Residual Gated Fusion ($\tilde{m}^{\text{mri}}_{i,k}$)}\\
+  {\scriptsize • Dual-Attention 3 nguồn}\\
+  {\scriptsize \phantom{• }(Masked Mean / Modality Attn)}
 };
 
-% Cột 4: Mô hình hóa chuỗi dọc
-\node[corebox, text width=3.1cm, right=6.5mm of fusion] (temporal) {%
-  \textbf{Mô hình hóa Chuỗi Dọc}\\
-  {\scriptsize GRU + Causal Multi-Head}\\
-  {\scriptsize Temporal Attention}\\
+% Cột 4: Mô hình hóa chuỗi thời gian
+\node[corebox, text width=3.1cm, right=6.2mm of fusion] (temporal) {%
+  \textbf{Chuỗi Nhân quả}\\
+  {\scriptsize GRU ($d=48$) + Causal}\\
+  {\scriptsize Multi-Head Attention (4 đầu)}\\
   {\scriptsize (Chặn tuyệt đối tương lai $s > k$)}
 };
 
 % Cột 5: Đầu ra sống còn & kiểm định
-\node[corebox, text width=3.15cm, right=6.5mm of temporal] (surv) {%
+\node[corebox, text width=3.15cm, right=6.2mm of temporal] (surv) {%
   \textbf{Sống còn Phụ thuộc Thời gian}\\
   {\scriptsize Quỹ đạo rủi ro $r_i(t_{i,k})$}\\
-  {\scriptsize TD-Cox Loss, TD C-index,}\\
-  {\scriptsize Landmark 0m/12m \& IPCW IBS}
+  {\scriptsize Full-batch TD-Cox Loss,}\\
+  {\scriptsize TD C-index, LM0/12 \& IBS}
 };
 
 % Mũi tên kết nối
 \draw[arr] (clin_in) -- (clin_enc);
 \draw[arr] (mri_in) -- (mri_enc);
-\draw[arr] (clin_enc.east) -- ++(3.2mm,0) |- (fusion.west);
-\draw[arr] (mri_enc.east) -- ++(3.2mm,0) |- (fusion.west);
+\draw[arr] (clin_enc.east) -- ++(3.1mm,0) |- (fusion.west);
+\draw[arr] (mri_enc.east) -- ++(3.1mm,0) |- (fusion.west);
 \draw[darr] (shuffle.north) -- (mri_enc.south);
 \draw[arr] (fusion) -- (temporal);
 \draw[arr] (temporal) -- (surv);
@@ -93,7 +93,7 @@
         label={[font=\scriptsize\bfseries, text=uetNavy]above:1. Tầng Trích xuất Đặc trưng Đa phương thức (Không rò rỉ dữ liệu)}] {};
   \node[draw=uetNavy!65, solid, rounded corners=4pt, inner sep=4.5pt,
         fit=(fusion)(temporal)(surv),
-        label={[font=\scriptsize\bfseries, text=uetNavy]above:2. Tầng Hợp nhất, Chuỗi Nhân quả \& Sống còn Phụ thuộc Thời gian}] {};
+        label={[font=\scriptsize\bfseries, text=uetNavy]above:2. Tầng Hợp nhất có Mặt nạ, Chuỗi Nhân quả \& Sống còn Phụ thuộc Thời gian}] {};
 \end{pgfonlayer}
 
 \end{tikzpicture}

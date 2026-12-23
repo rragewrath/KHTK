@@ -1,20 +1,20 @@
 % ==============================================================================
 % appendices/appendix_a_features_and_cohort.tex
-% Phụ lục A: Danh mục đầy đủ 15 đặc trưng giải phẫu SynthSeg 2.0 & lâm sàng động
+% Phụ lục A: Danh mục đầy đủ 15 đặc trưng giải phẫu SynthSeg 2.0 & 17D/21D lâm sàng
 % ==============================================================================
 
 \section{DANH MỤC ĐẶC TRƯNG ĐA PHƯƠNG THỨC}
 \label{app:features}
 
-Bảng~\ref{tab:synthseg_features} tóm tắt 15 đặc trưng giải phẫu não được tổng hợp từ 33 kênh đầu ra của mạng 3D U-Net SynthSeg 2.0 \citep{billot2023synthseg} trên toàn bộ 1,279 mốc MRI hợp lệ thuộc dòng thời gian ADNI MCI. Toàn bộ 12 chỉ số cắt ngang được chuẩn hóa theo tổng thể tích nội sọ ước lượng ($\text{eTIV}$, đơn vị $\text{mm}^3$) nhằm khử nhiễu kích thước đầu giữa các cá thể, còn 3 tốc độ teo não dọc được tính hoàn toàn nhân quả dựa trên lần chụp MRI liền trước của chính bệnh nhân đó ($t_{k-1} < t_k$, với cận dưới $\Delta t \ge 0.25$ năm để tránh khuếch đại nhiễu chia cho khoảng thời gian quá ngắn).
+Bảng~\ref{tab:synthseg_features} tóm tắt 15 đặc trưng giải phẫu não tổng hợp từ 33 kênh đầu ra của mạng 3D U-Net SynthSeg 2.0 \citep{billot2023synthseg} chạy trên ảnh nguyên đầu chuẩn $1 \times 1 \times 1~\text{mm}^3$ RAS cho toàn bộ 1,279 mốc MRI thuộc dòng thời gian ADNI MCI. Toàn bộ 12 chỉ số cắt ngang được chuẩn hóa theo tổng thể tích nội sọ ước lượng ($\text{eTIV}$, đơn vị $\text{mm}^3$) nhằm khử nhiễu kích thước đầu giữa các cá thể, còn 3 tốc độ teo não theo năm được tính hoàn toàn nhân quả dựa trên lần chụp MRI liền trước của chính bệnh nhân đó ($t_{k-1} < t_k$, với cận dưới $\dt \ge 0.25$ năm để tránh khuếch đại nhiễu chia cho khoảng thời gian quá ngắn).
 
 \begin{table}[!ht]
 \centering
 \caption{DANH MỤC 15 ĐẶC TRƯNG GIẢI PHẪU SYNTHSEG 2.0}
 \label{tab:synthseg_features}
 {\scriptsize
-\setstretch{1.15}
-\renewcommand{\arraystretch}{1.18}
+\setstretch{1.14}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\columnwidth}{L{0.96} L{1.04}}
 \toprule
 \textbf{Tên biến đặc trưng} & \textbf{Định nghĩa \& ý nghĩa sinh học} \\
@@ -32,12 +32,37 @@ Bảng~\ref{tab:synthseg_features} tóm tắt 15 đặc trưng giải phẫu nã
 \texttt{hipp\_to\_inf\_vent\_log\_ratio} & $\log\bigl((V_{\text{hipp}}+1)/(V_{\text{inf\_vent}}+1)\bigr)$ \\
 \texttt{brain\_parenchymal\_frac} & Phân suất nhu mô não toàn phần / eTIV \\
 \midrule
-\texttt{delta\_hipp\_rel\_per\_yr} & Tốc độ teo hồi hải mã nhân quả ($\Delta/\text{năm}$) \\
+\texttt{delta\_hipp\_rel\_per\_yr} & Tốc độ thay đổi hồi hải mã nhân quả ($\Delta/\text{năm}$) \\
 \texttt{delta\_vent\_rel\_per\_yr} & Tốc độ giãn não thất bên nhân quả ($\Delta/\text{năm}$) \\
-\texttt{delta\_cortex\_rel\_per\_yr} & Tốc độ teo vỏ não nhân quả ($\Delta/\text{năm}$) \\
+\texttt{delta\_cortex\_rel\_per\_yr} & Tốc độ thay đổi vỏ não nhân quả ($\Delta/\text{năm}$) \\
 \bottomrule
 \end{tabularx}
 }
 \end{table}
 
-Song song với nhánh MRI, nhánh lâm sàng động bao gồm: biến nền cố định (tuổi tại mốc MCI đầu tiên, giới tính, số năm học vấn, số alen \textit{APOE4}); các chỉ số nhận thức--chức năng cập nhật theo từng lần khám (MMSE, ADAS13, CDR-SB, FAQ, RAVLT tức thì); biến thiên so với mốc nền và vận tốc thay đổi theo năm ($\Delta/\Delta t$); cùng các biến mặt nạ thời gian ($\mclin, \mmri, \dt_{\text{clin}}, \dt_{\text{mri}}$).
+Song song với nhánh MRI, Bảng~\ref{tab:clinical_features} liệt kê chính xác cấu trúc hai bộ đặc trưng lâm sàng dùng trong dự án: bộ chuỗi \textbf{17 chiều (\texttt{17D})} nạp vào các mạng sâu (\textit{GRU + Res-Gated} và \textit{Dual-Attention}) và bộ quỹ đạo kỹ thuật hóa \textbf{21 chiều (\texttt{21D})} dùng cho mô hình \textit{TV-Cox} và phân tích tỷ số nguy cơ ở Hình~\ref{fig:dynamic_hr}.
+
+\begin{table}[!ht]
+\centering
+\caption{PHÂN TÁCH ĐẶC TRƯNG NHÁNH LÂM SÀNG (17D CHO MẠNG SÂU VÀ 21D CHO TV-COX)}
+\label{tab:clinical_features}
+{\scriptsize
+\setstretch{1.14}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\columnwidth}{L{0.78} L{1.22}}
+\toprule
+\textbf{Nhóm biến (Số chiều)} & \textbf{Danh sách biến cụ thể trong mã nguồn} \\
+\midrule
+\multicolumn{2}{l}{\textit{A. Bộ chuỗi 17 chiều (17D) -- đầu vào GRU + Res-Gated \& Dual-Attention}} \\
+Thang đo nhận thức (6) & \texttt{MMSCORE}, \texttt{TOTAL13} (ADAS13), \texttt{TOTSCORE} (ADAS11), \texttt{CDRSB}, \texttt{CDGLOBAL}, \texttt{FAQTOTAL} \\
+Nhân khẩu học nền (3) & Tuổi tại mốc MCI nền, giới tính, số năm học vấn \\
+Cờ báo khuyết (6) & 6 biến nhị phân \texttt{<col>\_missing} cho 6 thang đo \\
+Khoảng thời gian (2) & $\log(1 + t_{\text{tháng}})$, $\log(1 + \dt_{\text{clin}})$ (tắt $\dt_{\text{mri}}$) \\
+\midrule
+\multicolumn{2}{l}{\textit{B. Bộ quỹ đạo 21 chiều (21D) -- đầu vào TV-Cox \& Hình~\ref{fig:dynamic_hr}}} \\
+Giá trị hiện tại + nền (9) & 6 thang đo (LOCF) + 3 biến nhân khẩu học như trên \\
+Quỹ đạo nhân quả (12) & Cho 4 thang đo (MMSE, ADAS13, CDR-SB, FAQ): $\Delta$ so với mốc nền ($=0$ tại $t=0$), vận tốc/năm ($=0$ tại $t=0$), cực trị tích lũy (\texttt{running\_min} MMSE; \texttt{running\_max} ADAS13, CDR-SB, FAQ) \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}

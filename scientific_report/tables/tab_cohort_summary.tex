@@ -1,32 +1,37 @@
 % ==============================================================================
 % tables/tab_cohort_summary.tex
-% Bảng I: Thống kê quần thể dọc ADNI MCI (cohort after_308)
+% Bảng I: Thống kê quần thể theo dõi ADNI MCI (cohort after_308)
+% Tách rõ dòng thời gian ban đầu (1,284 BN / 6,577 mốc) và quần thể sống còn hợp lệ (1,233 BN / 6,521 mốc)
 % ==============================================================================
 
 \begin{table}[!t]
 \centering
-\caption{THỐNG KÊ QUẦN THỂ DỌC ADNI MCI (\textit{AFTER\_308})}
+\caption{THỐNG KÊ QUẦN THỂ THEO DÕI ADNI MCI (\textit{AFTER\_308})}
 \label{tab:cohort}
 {\footnotesize
-\setstretch{1.15}
-\renewcommand{\arraystretch}{1.18}
+\setstretch{1.14}
+\renewcommand{\arraystretch}{1.16}
 \begin{tabularx}{\columnwidth}{L{1.45} R{0.55}}
 \toprule
 \textbf{Đặc trưng quần thể} & \textbf{Giá trị} \\
 \midrule
-Tổng bệnh nhân MCI (dòng thời gian) & 1,284 \\
-Quần thể sống còn hợp lệ (theo dõi $>0$ tháng) & 1,233 \\
-Số biến cố chuyển đổi sang AD ($E = 1$) & 303 (24.6\%) \\
-Tổng số mốc sự kiện dọc (cửa sổ $\pm 30$ ngày) & 6,577 \\
-\quad Mốc hợp nhất (\texttt{CLIN\_AND\_MRI}) & 1,025 (15.6\%) \\
-\quad Mốc chỉ lâm sàng (\texttt{CLIN\_ONLY}) & 5,298 (80.6\%) \\
-\quad Mốc chỉ MRI (\texttt{MRI\_ONLY}) & 254 (3.9\%) \\
+\multicolumn{2}{l}{\textit{A. Toàn bộ dòng thời gian ban đầu (cửa sổ $\pm 30$ ngày)}} \\
+Tổng số bệnh nhân MCI / Tổng mốc sự kiện & 1,284 / 6,577 \\
+\quad Phân bổ mốc (\texttt{CLIN\_AND\_MRI} / \texttt{CLIN\_ONLY} / \texttt{MRI\_ONLY}) & 1,025 / 5,298 / 254 \\
 \midrule
-Bệnh nhân có $\ge 1$ ảnh MRI (tập con sống còn) & 686 (177 AD) \\
-\quad Có đúng 1 lần chụp MRI & 432 (137 AD) \\
-\quad Có $\ge 2$ lần chụp MRI (MRI dọc) & 254 (40 AD) \\
-\quad Có $\ge 3$ lần chụp MRI & 146 (17 AD) \\
-Độ phủ trích xuất SynthSeg 2.0 trên mốc MRI & 1,279 / 1,279 (100\%) \\
+\multicolumn{2}{l}{\textit{B. Quần thể sống còn hợp lệ (loại 51 ca theo dõi $= 0$ tháng)}} \\
+Số bệnh nhân phân tích sống còn ($N$) & 1,233 \\
+Số biến cố chuyển đổi sang AD ($E = 1$) & 303 (24.6\%) \\
+Kiểm duyệt phải ($E = 0$: thường / sa sút không-AD) & 800 / 130 \\
+Tổng số mốc sự kiện hợp lệ ($N = 1{,}233$) & 6,521 \\
+\quad Mốc hợp nhất (\texttt{CLIN\_AND\_MRI}) & 990 (15.2\%) \\
+\quad Mốc chỉ lâm sàng (\texttt{CLIN\_ONLY}) & 5,282 (81.0\%) \\
+\quad Mốc chỉ MRI (\texttt{MRI\_ONLY}) & 249 (3.8\%) \\
+\midrule
+\multicolumn{2}{l}{\textit{C. Tập con có ảnh MRI trong quần thể sống còn}} \\
+Bệnh nhân có $\ge 1$ ảnh MRI & 686 (177 AD) \\
+\quad Có đúng 1 / $\ge 2$ / $\ge 3$ lần chụp MRI & 432 / 254 / 146 \\
+Độ phủ SynthSeg 2.0 (dòng thời gian / tập sống còn) & 1,279 / 1,239 (100\%) \\
 \bottomrule
 \end{tabularx}
 }

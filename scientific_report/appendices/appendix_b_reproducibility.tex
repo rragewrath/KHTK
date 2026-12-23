@@ -15,16 +15,19 @@ Toàn bộ mã nguồn thực nghiệm, bộ kiểm thử đơn vị (\textit{un
 {\scriptsize
 \setstretch{1.14}
 \renewcommand{\arraystretch}{1.14}
-\begin{tabularx}{\columnwidth}{L{0.85} L{1.15}}
+\begin{tabularx}{\columnwidth}{L{0.82} L{1.18}}
 \toprule
-\textbf{Thành phần} & \textbf{Cấu hình chuẩn hóa} \\
+\textbf{Thành phần} & \textbf{Cấu hình chuẩn hóa trong mã nguồn} \\
 \midrule
 Phân hoạch đánh giá & 5-fold stratified patient-level CV (\texttt{seed=42}) \\
-Tối ưu hóa mạng sâu & AdamW, $\text{lr} = 10^{-3}$, weight decay $10^{-2}$, 80 epoch \\
-Kiến trúc chuỗi & GRU ($d=64$) + Causal Multi-Head Attention (4 đầu) \\
-Giảm chiều MedicalNet & PCA-16 (TV-Cox), PCA-32 (GRU), khớp trong tầng train \\
+Kích thước lô (Batch) & Toàn lô (\textit{full-batch}, $\sim 789$ BN/tầng train nội bộ) \\
+Tối ưu hóa mạng sâu & AdamW, $\text{lr} = 10^{-3}$, weight decay $3 \times 10^{-3}$, tối đa 80 epoch \\
+Dừng sớm (Early-stop) & Tách 20\% tập train làm validation, \texttt{patience = 15} \\
+Kiến trúc chuỗi & GRU ($d=48$; nhánh MRI Res-Gated $d_m=24$) + Causal Attention (4 đầu) \\
+Dropout & $0.30$ (lâm sàng \& Dual-Attention); $0.45$ (nhánh MRI Res-Gated) \\
+Giảm chiều MedicalNet & PCA-16 (TV-Cox), PCA-32 (GRU), khớp riêng trong tầng train \\
 Chuẩn hóa SynthSeg 2.0 & Z-score cắt biên $[-8, 8]$, khớp duy nhất tầng train \\
-Kiểm định thống kê & 500 paired bootstrap ngoài mẫu + Shuffled-MRI Ctrl \\
+Kiểm định thống kê & 500--2,000 paired bootstrap ngoài mẫu + Shuffled-MRI Ctrl \\
 Môi trường phần mềm & Python 3.11, PyTorch (CUDA), lifelines 0.30, ONNX Runtime \\
 \bottomrule
 \end{tabularx}
@@ -35,12 +38,12 @@ Môi trường phần mềm & Python 3.11, PyTorch (CUDA), lifelines 0.30, ONNX 
 \begin{enumerate}[leftmargin=1.35em, itemsep=2.5pt, topsep=2pt, parsep=0pt]
     \item \raggedright Benchmark MedicalNet + Shuffled-MRI Control:\\
     {\scriptsize\texttt{python scripts/longitudinal\_survival/run\_phase3\_ablation.py --epochs 80 --n-boot 500 --seed 42}}
-    \item \raggedright Benchmark Lâm sàng động + IPCW IBS \& Hazard Ratios:\\
+    \item \raggedright Benchmark chuỗi lâm sàng (21D) + IPCW IBS \& Hazard Ratios:\\
     {\scriptsize\texttt{python scripts/longitudinal\_survival/run\_dynamic\_clinical\_benchmark.py --epochs 80 --n-boot 500 --seed 42}}
     \item \raggedright Benchmark SynthSeg 2.0 (15D) + đối chứng MedicalNet:\\
     {\scriptsize\texttt{python scripts/longitudinal\_survival/run\_synthseg\_experiment.py --epochs 80 --n-boot 500 --seed 42}}
     \item \raggedright Đối chứng Masked Mean và Masked Attention (Dual-Attention 3 nguồn):\\
-    {\scriptsize\texttt{python -m scripts.longitudinal\_survival.fusion}}
+    {\scriptsize\texttt{python -m scripts.longitudinal\_survival.fusion.run\_experiment}}
 \end{enumerate}
 
-Toàn bộ các bộ kiểm thử tính toàn vẹn không rò rỉ dữ liệu cho chuỗi dọc, lâm sàng động và SynthSeg 2.0 trong thư mục \texttt{tests/} đều vượt qua 100\% trước khi đóng băng kết quả.
+Toàn bộ các bộ kiểm thử tính toàn vẹn không rò rỉ dữ liệu cho chuỗi theo thời gian, đặc trưng lâm sàng và SynthSeg 2.0 trong thư mục \texttt{tests/} đều vượt qua 100\% trước khi đóng băng kết quả.

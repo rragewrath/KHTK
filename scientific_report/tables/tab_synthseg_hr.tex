@@ -1,0 +1,32 @@
+% ==============================================================================
+% tables/tab_synthseg_hr.tex
+% Bảng IV: Tỷ số nguy cơ (Hazard Ratio) các cấu trúc giải phẫu SynthSeg 2.0
+% Nguồn: results/longitudinal_survival/synthseg_tv_cox_hazard_ratios.csv (N=686, 177 AD)
+% ==============================================================================
+
+\begin{table}[!t]
+\centering
+\caption{TỶ SỐ NGUY CƠ (HAZARD RATIO / 1 ĐLC) CỦA CÁC CHỈ SỐ GIẢI PHẪU SYNTHSEG 2.0 CHỦ LỰC TRÊN NHÓM CÓ MRI ($N = 686$; 177 AD)}
+\label{tab:synthseg_hr}
+{\scriptsize
+\setstretch{1.14}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\columnwidth}{L{1.15} C{0.62} C{0.42} C{0.41}}
+\toprule
+\textbf{Cấu trúc / Chỉ số SynthSeg 2.0} & \textbf{HR đơn biến (CI 95\%)} & \textbf{Trị số $p$} & \textbf{HR đa biến\textsuperscript{a}} \\
+\midrule
+Hạch hạnh nhân / eTIV & 0.614 (0.547--0.691) & $3.6\times 10^{-16}$ & 0.924 \\
+Log(Hồi hải mã / Sừng thái dương) & 0.625 (0.556--0.702) & $2.3\times 10^{-15}$ & 0.932 \\
+Hồi hải mã / eTIV & 0.624 (0.555--0.701) & $2.8\times 10^{-15}$ & 0.931 \\
+Chất xám vỏ não / eTIV & 0.579 (0.499--0.672) & $6.8\times 10^{-13}$ & 0.929 \\
+Sừng thái dương NT bên / eTIV & 1.404 (1.264--1.559) & $2.2\times 10^{-10}$ & 1.054 \\
+Phân suất nhu mô não / eTIV & 0.744 (0.662--0.836) & $6.9\times 10^{-7}$ & 0.974 \\
+Não thất bên / eTIV & 1.343 (1.189--1.515) & $1.8\times 10^{-6}$ & 1.033 \\
+\midrule
+Tốc độ hồi hải mã / năm ($\Delta/\text{năm}$) & 0.735 (0.574--0.941) & $0.015$ & 0.961 \\
+Tốc độ não thất bên / năm ($\Delta/\text{năm}$) & 1.333 (1.028--1.729) & $0.030$ & 1.031 \\
+\bottomrule
+\multicolumn{4}{p{0.96\columnwidth}}{\textsuperscript{a}\scriptsize Trung bình 5 tầng từ mô hình TV-Cox đa biến 15 chỉ số SynthSeg có điều chuẩn L2 ($\text{penalizer}=0.25$); hướng tác động đồng nhất 100\% với phân tích đơn biến ($\text{HR} < 1$: thể tích lớn bảo vệ; $\text{HR} > 1$: giãn não thất tăng nguy cơ AD).}
+\end{tabularx}
+}
+\end{table}
