@@ -11,7 +11,7 @@ Hệ thống thước đo tách bạch rõ năng lực xếp hạng điểm rủ
 \begin{itemize}[leftmargin=1.15em, itemsep=2pt, topsep=2.5pt, parsep=0pt]
     \item \textbf{Time-Dependent C-index (TD C-index):} Đánh giá năng lực xếp hạng điểm rủi ro động trên toàn bộ cặp so sánh hợp lệ dọc theo trục thời gian theo dõi.
     \item \textbf{Phân tích Landmark 0 tháng (LM0) và 12 tháng (LM12):} Tại mốc Landmark $L \in \{0, 12\}$ tháng, chỉ xét các bệnh nhân còn theo dõi sau $L$ ($T_i^{\text{obs}} > L$) và dùng duy nhất điểm rủi ro mới nhất ở $t_{i,k} \le L$ với chân trời dự báo $\dt = 24$ tháng sau Landmark: \texttt{LM0 AUC@24m} đánh giá chuyển đổi trong $(0, 24]$ tháng, còn \texttt{LM12 AUC@36m} đánh giá chuyển đổi trong $(12, 36]$ tháng tính từ mốc MCI nền. Riêng tại \texttt{LM0}, nhờ quy tắc nhân quả $t_{i,k} = \max(t_{\text{clin}}, t_{\text{mri}})$, tuyệt đối không có rò rỉ ảnh MRI tương lai: chỉ các bệnh nhân có sự kiện đúng tại $t = 0$ ($n = 904/1{,}233$) được chấm tại LM0, còn 329 ca có MRI mốc nền chụp sau ngày khám MCI 1--30 ngày chỉ tham gia từ đúng mốc nhân quả $t > 0$ trở đi (nằm trong TD C-index và LM12).
-    \item \textbf{Hiệu chỉnh IPCW IBS và Kaplan--Meier:} Tích phân điểm Brier trên chân trời 12--36 tháng tính từ mốc nền cho LM0 và 24--48 tháng tính từ mốc nền (tức 12--36 tháng sau Landmark) cho LM12 \citep{graf1999assessment}, kèm phân tầng Kaplan--Meier theo 3 phân vị rủi ro và kiểm định log-rank.
+    \item \textbf{Hiệu chỉnh IPCW IBS và Kaplan--Meier:} Khác với ROC-AUC đánh giá tại \textit{một điểm mốc đơn} $\dt = 24$ tháng sau Landmark, chỉ số tích phân điểm Brier (IPCW IBS) \citep{graf1999assessment} cần tích phân sai số xác suất trên một dải nhiều chân trời; do đó chúng tôi tích phân trên lưới 3 chân trời $\dt \in \{12, 24, 36\}$ tháng sau từng mốc Landmark (tương ứng 12--36 tháng cho LM0 và 24--48 tháng tính từ mốc nền cho LM12)---vừa bao trùm đối xứng quanh mốc $\dt = 24$ tháng của ROC-AUC, vừa tránh vùng gần $\dt = 0$ vốn ít biến cố làm loãng đánh giá hiệu chỉnh. Kèm theo là phân tầng Kaplan--Meier theo 3 phân vị rủi ro và kiểm định log-rank.
 \end{itemize}
 
 \subsection{Giá trị của chuỗi lâm sàng và sống còn phụ thuộc thời gian (RQ1)}
@@ -37,7 +37,7 @@ Tại mốc Landmark 12 tháng (Hình~\ref{fig:km_landmark}), trong số 1,233 b
 \begin{figure*}[p]
     \centering
     \includegraphics[width=0.95\textwidth]{fig4_dynamic_clinical_hr_and_calibration.pdf}
-    \caption{Phân tích tỷ số nguy cơ (Hazard Ratio) của các đặc trưng lâm sàng theo thời gian (A) và so sánh chỉ số hiệu chỉnh xác suất sống sót tích hợp IPCW IBS tại các mốc Landmark 0 tháng (12--36m) và 12 tháng (24--48m từ mốc nền) (B).}
+    \caption{Phân tích tỷ số nguy cơ (Hazard Ratio) của các đặc trưng lâm sàng theo thời gian (A) và so sánh chỉ số hiệu chỉnh xác suất sống sót tích hợp IPCW IBS tích phân trên 3 chân trời $\dt \in \{12, 24, 36\}$ tháng sau từng mốc Landmark (12--36m cho LM0; 24--48m từ nền cho LM12, khác với cửa sổ điểm đơn $\dt = 24$m của ROC-AUC tại Hình~\ref{fig:landmark_auc}) (B).}
     \label{fig:dynamic_hr}
 \end{figure*}
 
@@ -78,7 +78,7 @@ Trên cùng phân hoạch 5 tầng ngoài của toàn quần thể ($N = 1{,}233
 \begin{figure*}[p]
     \centering
     \includegraphics[width=0.95\textwidth]{fig2_landmark_horizon_auc.pdf}
-    \caption{So sánh chỉ số ROC-AUC phụ thuộc thời gian tại các mốc Landmark 0 tháng (chân trời 24 tháng) và 12 tháng (chân trời 36 tháng) giữa mô hình lâm sàng, MedicalNet và SynthSeg 2.0.}
+    \caption{So sánh chỉ số ROC-AUC phụ thuộc thời gian tại điểm mốc đơn $\dt = 24$ tháng sau Landmark---cửa sổ $(0, 24]$ cho LM0 và $(12, 36]$ cho LM12 (tính từ mốc MCI nền)---giữa mô hình lâm sàng, MedicalNet và SynthSeg 2.0.}
     \label{fig:landmark_auc}
 \end{figure*}
 
