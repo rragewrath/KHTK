@@ -20,7 +20,7 @@ scientific_report/
 │   ├── macros.tex                        # Ký hiệu toán học, kiểu cột bảng L/C/R, bảng màu TikZ
 │   └── metadata.tex                      # Tiêu đề, danh sách tác giả (4–6 SV), học phần, GVHD
 ├── bib/
-│   └── references.bib                    # CSDL tài liệu tham khảo Harvard (17 công trình gốc)
+│   └── references.bib                    # CSDL tài liệu tham khảo Harvard (7 công trình lõi trực tiếp sử dụng)
 ├── sections/
 │   ├── 00_abstract.tex                   # Tóm tắt & Từ khóa (không chứa công thức/footnote)
 │   ├── 01_introduction.tex               # I. GIỚI THIỆU (RQ1–RQ3, đóng góp)

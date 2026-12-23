@@ -103,11 +103,20 @@
 \renewcommand{\appendixname}{PHỤ LỤC}
 
 % 8. Tinh chỉnh khoảng cách float và công thức gọn gàng chuẩn IEEE 2 cột
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlength{\floatsep}{7pt plus 1.5pt minus 1.5pt}
-\setlength{\intextsep}{8.5pt plus 2pt minus 2pt}
-\setlength{\abovecaptionskip}{5.5pt}
-\setlength{\belowcaptionskip}{3.5pt}
+%    Nới tỷ lệ chiếm trang của float 2 cột giúp hình nằm sát văn bản tham chiếu
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.82}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dbltopfraction}{0.88}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{dbltopnumber}{2}
+
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6.5pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{3pt}
 
 \AtBeginDocument{%
   \setlength{\abovedisplayskip}{6.5pt plus 1.5pt minus 1.5pt}%
