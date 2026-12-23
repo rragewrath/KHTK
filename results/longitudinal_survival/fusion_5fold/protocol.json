@@ -1,0 +1,91 @@
+{
+  "cohort": {
+    "n_splits": 5,
+    "seed": 42,
+    "require_positive_followup": true,
+    "stratification_mode": "event_x_longitudinal_mri_ge2",
+    "total_eligible_patients": 1233,
+    "excluded_zero_followup_patients": 51,
+    "total_ad_events": 303,
+    "total_longitudinal_mri_ge2_patients": 254,
+    "participant_identifiers_included": false,
+    "folds": [
+      {
+        "fold": 0,
+        "n_patients": 247,
+        "n_ad_events": 60,
+        "ad_event_rate": 0.2429,
+        "n_with_mri": 130,
+        "n_longitudinal_mri_ge2": 51
+      },
+      {
+        "fold": 1,
+        "n_patients": 247,
+        "n_ad_events": 61,
+        "ad_event_rate": 0.247,
+        "n_with_mri": 140,
+        "n_longitudinal_mri_ge2": 51
+      },
+      {
+        "fold": 2,
+        "n_patients": 247,
+        "n_ad_events": 61,
+        "ad_event_rate": 0.247,
+        "n_with_mri": 137,
+        "n_longitudinal_mri_ge2": 51
+      },
+      {
+        "fold": 3,
+        "n_patients": 246,
+        "n_ad_events": 61,
+        "ad_event_rate": 0.248,
+        "n_with_mri": 136,
+        "n_longitudinal_mri_ge2": 50
+      },
+      {
+        "fold": 4,
+        "n_patients": 246,
+        "n_ad_events": 60,
+        "ad_event_rate": 0.2439,
+        "n_with_mri": 143,
+        "n_longitudinal_mri_ge2": 51
+      }
+    ]
+  },
+  "model": {
+    "clin_dim": 17,
+    "medicalnet_dim": 32,
+    "synthseg_dim": 15,
+    "hidden_dim": 48,
+    "num_heads": 4,
+    "dropout": 0.3
+  },
+  "optimizer": {
+    "lr": 0.001,
+    "weight_decay": 0.003
+  },
+  "seed": 42,
+  "fold_seed": "42 + fold",
+  "max_epochs": 80,
+  "patience": 15,
+  "min_delta": 0.0001,
+  "validation_fraction": 0.2,
+  "validation_metric": "td_cindex",
+  "validation_split": "patient_event_ad stratified by RID",
+  "preprocessing_fit": "inner train only",
+  "max_grad_norm": 2.0,
+  "device": "cpu",
+  "threads": 2,
+  "versions": {
+    "torch": "2.14.1+cpu",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "sklearn": "1.9.1"
+  },
+  "sha256": {
+    "unified_mci_multimodal_timeline_after_308.csv": "48b56fe00ab47ca0c8f38aa1b60f479662b05b97e32fdee5f260318e77bcd218",
+    "embedding_features_full_cohort.csv": "d6353a899f4b6390b3c86689d65baee8e6b650a6e9b3a71b3553d39da216fa9b",
+    "synthseg_volumes_full_cohort.csv": "d69cf90541aa99495ddab274a387bad4272cdfae43449b7aaf0dd7b3d6a593e1",
+    "patient_5fold_split_multimodal.csv": "4370ff4673d5da19b0d8b6fec1ee2fa1f8d0e42fc60970e4dcefbf0c83b214c7"
+  }
+}
