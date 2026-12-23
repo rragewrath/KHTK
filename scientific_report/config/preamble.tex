@@ -102,15 +102,18 @@
 \renewcommand{\tablename}{BẢNG}
 \renewcommand{\appendixname}{PHỤ LỤC}
 
-% 8. Tinh chỉnh khoảng cách float và công thức gọn gàng chuẩn IEEE 2 cột
-%    Nới tỷ lệ chiếm trang của float 2 cột giúp hình nằm sát văn bản tham chiếu
-\renewcommand{\topfraction}{0.88}
-\renewcommand{\bottomfraction}{0.82}
-\renewcommand{\textfraction}{0.10}
-\renewcommand{\floatpagefraction}{0.75}
-\renewcommand{\dbltopfraction}{0.88}
-\renewcommand{\dblfloatpagefraction}{0.75}
-\setcounter{dbltopnumber}{2}
+% 8. Chống nhồi ảnh/bảng kẹp chữ: tối đa 1 float lớn trên mỗi trang văn bản,
+%    luôn chừa vùng văn bản liên tục dễ đọc (không kẹp chữ giữa hình trên và hình dưới)
+\renewcommand{\topfraction}{0.55}
+\renewcommand{\bottomfraction}{0.35}
+\renewcommand{\textfraction}{0.35}
+\renewcommand{\floatpagefraction}{0.65}
+\renewcommand{\dbltopfraction}{0.55}
+\renewcommand{\dblfloatpagefraction}{0.65}
+\setcounter{topnumber}{1}
+\setcounter{bottomnumber}{0}
+\setcounter{totalnumber}{1}
+\setcounter{dbltopnumber}{1}
 
 \setlength{\textfloatsep}{12pt plus 2.5pt minus 2pt}
 \setlength{\floatsep}{9pt plus 2pt minus 1.5pt}

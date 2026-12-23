@@ -40,15 +40,8 @@ trong đó $w_g$ được khởi tạo ở $-2.0$ ($\sigma(w_g) \approx 0.12$) g
 
 \textit{\textbf{So sánh chủ đích hai cơ chế xử lý thiếu MRI:}} Trong~\eqref{eq:res_gated_fusion} (\textit{Residual Gated}), mặt nạ tích lũy $\tilde{m}^{\text{mri}}_{i,k}$ cho phép thông tin từ lần chụp MRI trước tiếp tục hỗ trợ các lần khám \texttt{CLIN\_ONLY} kế tiếp thông qua trạng thái ẩn $\text{GRU}_{\text{mri}}$. Ngược lại, trong~\eqref{eq:masked_modality_attn} (\textit{Dual-Attention}), mặt nạ tức thời $m^{(m)}_{i,k}$ chỉ kích hoạt cạnh tranh trọng số giữa các nguồn thực sự được đo tại đúng mốc khám $k$ (nên 5,282/6,521 mốc ngoài tầng chỉ đi qua nhánh lâm sàng). Sự đối chiếu này giúp đánh giá rõ đánh đổi giữa việc kéo dài ký ức MRI và việc phân bổ trọng số sạch tại từng thời điểm.
 
-% Khai báo Bảng II và Hình 2 trên Trang 4 (trước Mục IV-C) để hiển thị ngay trên Trang 5 cùng Mục V-A/V-B
+% Khai báo Bảng II trước Mục IV-C để hiển thị gọn ở đầu trang mở đầu Mục V
 \input{tables/tab_main_benchmark}
-
-\begin{figure*}[!b]
-    \centering
-    \includegraphics[width=0.98\textwidth]{fig1_model_comparison_td_cindex.pdf}
-    \caption{So sánh TD C-index trung bình (5-fold CV) giữa các mô hình tĩnh, chuỗi lâm sàng, đa phương thức và đối chứng MRI xáo trộn trên $N=1{,}233$ và $N=686$.}
-    \label{fig:td_cindex}
-\end{figure*}
 
 \subsection{Hàm mất mát Cox phụ thuộc thời gian và kiểm chứng nghiêm ngặt}
 Để huấn luyện mô hình trực tiếp cho bài toán sống còn theo thời gian, chúng tôi tối thiểu hóa hàm log-hợp lý từng phần âm phụ thuộc thời gian (\textit{Time-Dependent Negative Partial Log-Likelihood}) dựa trên khung quá trình đếm \citep{andersen1982cox}:

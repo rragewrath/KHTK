@@ -18,17 +18,24 @@ Hệ thống thước đo bao phủ cả khả năng phân biệt lẫn hiệu c
 \end{itemize}
 
 \subsection{Giá trị của chuỗi lâm sàng và sống còn phụ thuộc thời gian (RQ1)}
-% Đặt Hình 3 và Hình 4 ở đầu Mục V-B để xuất hiện ngay trang thảo luận Kaplan-Meier & IPCW IBS
-\begin{figure*}[!t]
+% Đặt 3 hình kết quả RQ1 (Hình 2, 3, 4) thành một trang hình riêng [p] để văn bản không bị cắt vụn
+\begin{figure*}[p]
     \centering
-    \includegraphics[width=0.98\textwidth]{fig3_kaplan_meier_12m_landmark.pdf}
+    \includegraphics[width=0.95\textwidth]{fig1_model_comparison_td_cindex.pdf}
+    \caption{So sánh TD C-index trung bình (5-fold CV) giữa các mô hình tĩnh, chuỗi lâm sàng, đa phương thức và đối chứng MRI xáo trộn trên $N=1{,}233$ và $N=686$.}
+    \label{fig:td_cindex}
+\end{figure*}
+
+\begin{figure*}[p]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig3_kaplan_meier_12m_landmark.pdf}
     \caption{Đường cong sống sót Kaplan--Meier phân tầng nguy cơ tại mốc Landmark 12 tháng trên dự đoán ngoài mẫu ($\chi^2 = 337.61$, $p = 4.89 \times 10^{-74}$).}
     \label{fig:km_landmark}
 \end{figure*}
 
-\begin{figure*}[!b]
+\begin{figure*}[p]
     \centering
-    \includegraphics[width=0.98\textwidth]{fig4_dynamic_clinical_hr_and_calibration.pdf}
+    \includegraphics[width=0.95\textwidth]{fig4_dynamic_clinical_hr_and_calibration.pdf}
     \caption{Phân tích tỷ số nguy cơ (Hazard Ratio) của các đặc trưng lâm sàng theo thời gian (A) và so sánh chỉ số hiệu chỉnh xác suất sống sót tích hợp IPCW IBS tại các mốc Landmark 0 tháng và 12 tháng (B).}
     \label{fig:dynamic_hr}
 \end{figure*}
@@ -38,16 +45,17 @@ Kết quả tổng hợp tại Bảng~\ref{tab:main_benchmark} và Hình~\ref{fi
 Bên cạnh khả năng xếp hạng rủi ro, Hình~\ref{fig:km_landmark} minh họa phân tầng đường cong sống sót Kaplan--Meier tại mốc Landmark 12 tháng cho thấy sự tách biệt rõ rệt giữa nhóm nguy cơ cao và thấp (kiểm định log-rank $\chi^2 = 337.61$, $p = 4.89 \times 10^{-74}$). Phân tích tỷ số nguy cơ (Hazard Ratio) và chỉ số hiệu chỉnh IPCW IBS ở Hình~\ref{fig:dynamic_hr} tiếp tục xác nhận các biến nhận thức--chức năng theo thời gian (ADAS13, CDR-SB, FAQ và các chỉ số cực đại/cực tiểu tích lũy trong bộ 21D) là những yếu tố chi phối mạnh nhất đến xác suất chuyển đổi AD và giúp giảm rõ rệt sai số hiệu chỉnh xác suất sống sót.
 
 \subsection{Đối chứng biểu diễn MRI 3D và giải thích sinh học SynthSeg 2.0 (RQ2)}
-\begin{figure*}[!t]
+% Đặt 3 hình đối chứng đa phương thức (Hình 5, 6, 7) thành trang hình riêng [p] ngay giữa Mục V
+\begin{figure*}[p]
     \centering
-    \includegraphics[width=0.99\textwidth]{fig5_medicalnet_vs_synthseg_comparison.pdf}
+    \includegraphics[width=0.96\textwidth]{fig5_medicalnet_vs_synthseg_comparison.pdf}
     \caption{Đối chứng toàn diện giữa MedicalNet 512D đóng băng và SynthSeg 2.0 15D trên ba khía cạnh: (A) tín hiệu MRI đơn nguồn ($N=686$), (B) giá trị sàng lọc sớm tại mốc nền với lâm sàng cơ bản ($N=686$), và (C) TD C-index trên toàn quần thể ($N=1{,}233$).}
     \label{fig:mednet_vs_synthseg}
 \end{figure*}
 
-\begin{figure*}[!b]
+\begin{figure*}[p]
     \centering
-    \includegraphics[width=0.98\textwidth]{fig2_landmark_horizon_auc.pdf}
+    \includegraphics[width=0.95\textwidth]{fig2_landmark_horizon_auc.pdf}
     \caption{So sánh chỉ số ROC-AUC phụ thuộc thời gian tại các mốc Landmark 0 tháng (chân trời 24 tháng) và 12 tháng (chân trời 36 tháng) giữa mô hình lâm sàng, MedicalNet và SynthSeg 2.0.}
     \label{fig:landmark_auc}
 \end{figure*}
@@ -63,10 +71,9 @@ Một phát hiện trung tâm của nghiên cứu nằm ở sự chênh lệch l
 \textit{\textbf{Ý nghĩa giải phẫu--sinh lý bệnh của 15 đặc trưng SynthSeg 2.0:}} Phân tích tỷ số nguy cơ TV-Cox trên nhóm có MRI ($N = 686$, Bảng~\ref{tab:synthseg_hr}) xác nhận các cấu trúc chi phối mạnh nhất nguy cơ chuyển đổi AD khớp hoàn toàn với tiến trình bệnh lý học kinh điển của thùy thái dương trong \citep{jack2008adni}: tăng 1 độ lệch chuẩn thể tích \textit{hạch hạnh nhân} ($\text{HR} = 0.614$, $p = 3.6 \times 10^{-16}$), \textit{hồi hải mã} ($\text{HR} = 0.624$, $p = 2.8 \times 10^{-15}$), tỷ số log hồi hải mã/sừng thái dương ($\text{HR} = 0.625$, $p = 2.3 \times 10^{-15}$) và \textit{chất xám vỏ não} ($\text{HR} = 0.579$, $p = 6.8 \times 10^{-13}$) đều gắn liền với mức giảm 38--42\% nguy cơ tiến triển AD; ngược lại, giãn \textit{sừng thái dương não thất bên} ($\text{HR} = 1.404$, $p = 2.2 \times 10^{-10}$) và giãn \textit{não thất bên} ($\text{HR} = 1.343$, $p = 1.8 \times 10^{-6}$) làm tăng mạnh nguy cơ chuyển đổi. Đặc biệt, hai đặc trưng tốc độ biến đổi theo thời gian cũng có ý nghĩa thống kê độc lập: tốc độ teo hồi hải mã nhanh hơn ($\text{HR} = 0.735$, $p = 0.015$) và tốc độ giãn não thất bên nhanh hơn ($\text{HR} = 1.333$, $p = 0.030$) đều dự báo tiến triển sớm sang AD, giữ nguyên chiều tác động nhất quán trong mô hình đa biến 15 chỉ số trên cả 5 tầng.
 
 \subsection{Giá trị thực chất của hợp nhất đa phương thức qua Shuffled-MRI Control (RQ3)}
-% Khai báo Hình 7 trong Mục V-D để xuất hiện ngay đầu trang Mục V-E
-\begin{figure*}[!t]
+\begin{figure*}[p]
     \centering
-    \includegraphics[width=0.92\textwidth]{fig6_masked_fusion_comparison.png}
+    \includegraphics[width=0.90\textwidth]{fig6_masked_fusion_comparison.png}
     \caption{So sánh TD C-index theo từng tầng kiểm thử giữa Masked Mean và Masked Attention (Dual-Attention 3 nguồn) cùng khoảng tin cậy 95\% qua 2,000 lượt bootstrap ghép cặp theo bệnh nhân.}
     \label{fig:masked_fusion}
 \end{figure*}
