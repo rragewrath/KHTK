@@ -117,19 +117,45 @@ Toàn bộ `1.805` ảnh MRI (`150` baseline + `1.347` đợt mở rộng + `308
    - Khi ghép với chuỗi lâm sàng động, chênh lệch giữa MRI thật và đối chứng `Shuffled-MRI` (giữ nguyên hoàn toàn lịch chụp & `mask_mri`) là **không có ý nghĩa thống kê** (`N=1.233`: $\Delta = +0,0003$, 95% CI `[-0,0009, +0,0016]`, $p = 0,652$; `N=686`: $\Delta = -0,0016$, $p = 0,986$). Điều này chứng minh mức nhích nhẹ `0,8488 → 0,8518` trên toàn cohort bắt nguồn từ hiện tượng **informative MRI-availability confounding** (bệnh nhân ổn định lâu năm mới kịp chụp lặp MRI ở ADNI3: tỷ lệ AD nhóm ≥ 2 MRI chỉ `15,7%` với trung vị theo dõi `84,8` tháng so với `31,7%` ở nhóm 1 MRI).
    - **Định hướng cải thiện tiếp theo:** thay vì dùng encoder `MedicalNet` đóng băng (pretrained trên 23 tập phân đoạn đa cơ quan tổng quát), bước nghiên cứu tiếp theo nên **fine-tune end-to-end 3D CNN trên `zscore_crop/preprocessed.nii.gz`** hoặc trích xuất **thể tích vùng giải phẫu đặc hiệu Alzheimer (hồi hải mã, thùy thái dương trong)**.
 
-### 4.4. Biểu đồ & Artifact đầu ra
-- Bảng tổng hợp & JSON đầy đủ: [`results/longitudinal_survival/phase3_ablation_table.csv`](../results/longitudinal_survival/phase3_ablation_table.csv), [`results/longitudinal_survival/phase3_ablation_summary.json`](../results/longitudinal_survival/phase3_ablation_summary.json).
+### 4.4. Nâng cấp đặc trưng MRI bằng SynthSeg 2.0 Volumetrics & So sánh trực tiếp với MedicalNet
+
+Toàn bộ **`1.279 / 1.279` (100%)** ảnh MRI trong timeline `after_308` đã được phân vùng tự động 32 cấu trúc giải phẫu bằng **SynthSeg 2.0 ONNX** trên Colab GPU ([`results/embeddings/batch_full_cohort_v1/synthseg_volumes_full_cohort.csv`](../results/embeddings/batch_full_cohort_v1/synthseg_volumes_full_cohort.csv)) và chuẩn hóa theo tổng thể tích nội sọ (`eTIV`) thành **15 đặc trưng giải phẫu Alzheimer + 3 tốc độ teo nhân quả theo năm** ([`synthseg_features.py`](../scripts/longitudinal_survival/synthseg_features.py), [`run_synthseg_experiment.py`](../scripts/longitudinal_survival/run_synthseg_experiment.py)):
+
+| Bài toán / Cohort | MedicalNet 512D đóng băng | **SynthSeg 2.0 (15D + tốc độ teo)** | Chênh lệch / Ý nghĩa |
+|---|---:|---:|---|
+| **MRI-only TV-Cox (`N=686`)** | `0.6094 ± 0.0564` | **`0.7058 ± 0.0382`** | **+0,0964 TD C-index** (`AUC@36m: 0.6078 → 0.7186`) |
+| **MRI-only GRU+Attn (`N=686`)** | `0.5562 ± 0.0607` | **`0.7187 ± 0.0425`** | **+0,1625 TD C-index** (`AUC@36m: 0.5880 → 0.7460`) |
+| **Sàng lọc sớm (`Basic Clin: Tuổi/Giới/Học vấn/MMSE`, `N=686`)** | `Basic Clin`: `0.7430` (`LM0: 0.6851`) | **`+ SynthSeg`: `0.7598` (`LM0: 0.7227`)** | **+0,0376 Landmark 0m C-index** (+0,0590 so với `Shuffled Ctrl: 0.6637`) |
+| **Full Dynamic Clinical + Res-Gated (`N=1.233`)** | `0.8518` *(vs Shuffled `0.8514`, $p=0.326$)* | **`0.8523 ± 0.0199`** *(vs Shuffled `0.8513`, $p_{\text{1-sided}}=0.048$)* | Cao nhất toàn dự án; vượt đối chứng xáo trộn ($p<0.05$ one-sided) |
+| **Full Dynamic Cox + SynthSeg (`N=686`)** | `LM0: 0.8359` / `AUC@36m: 0.8987` | **`LM0: 0.8462` / `AUC@36m: 0.9051`** | Cao nhất toàn bộ ở Landmark 12m AUC@36m (`0.9051`) |
+
+### 4.5. Hiệu chuẩn (IPCW Brier/IBS) & Top Yếu tố Lâm sàng Động (Hazard Ratios)
+
+Kết quả từ [`run_dynamic_clinical_benchmark.py`](../scripts/longitudinal_survival/run_dynamic_clinical_benchmark.py) trên `N=1.233` bệnh nhân (`303` biến cố AD):
+- **Mô hình tĩnh suy giảm mạnh ở mốc 24 tháng (`LM24 C-index = 0.8038`, `AUC@48m = 0.8383`)**, trong khi `cox_tv_current_only` giữ vững **`0.8411` C-index / `0.8803` AUC** (+0,0420 AUC).
+- `deepsurv_dynamic_mlp` đạt TD C-index **`0.8489 ± 0.0241`**; `gru_attn_dynamic` đạt **IPCW IBS thấp nhất (hiệu chuẩn tốt nhất) tại mốc 12 tháng (`0.0900`)**.
+- **Top yếu tố nguy cơ có ý nghĩa thống kê (HR trên +1 SD):** `TOTAL13` (`HR=1.11`, $p=0.00023$), `FAQTOTAL` (`HR=1.10`, $p=0.00056$), `adas13_running_max` (`HR=1.10`, $p=0.00051$), `CDRSB` (`HR=1.09`, $p=0.0014$), `faq_running_max` (`HR=1.08`, $p=0.0052$).
+
+### 4.6. Biểu đồ & Artifact đầu ra
+- Bảng tổng hợp & JSON đầy đủ: [`phase3_ablation_table.csv`](../results/longitudinal_survival/phase3_ablation_table.csv), [`synthseg_benchmark_table.csv`](../results/longitudinal_survival/synthseg_benchmark_table.csv), [`dynamic_clinical_benchmark_table.csv`](../results/longitudinal_survival/dynamic_clinical_benchmark_table.csv), [`dynamic_clinical_hazard_ratios.csv`](../results/longitudinal_survival/dynamic_clinical_hazard_ratios.csv).
 - Biểu đồ (đồng bộ sẵn vào [`scientific_report/figures/longitudinal_survival/`](../scientific_report/figures/longitudinal_survival/)):
-  - [`fig1_model_comparison_td_cindex.png`](../scientific_report/figures/longitudinal_survival/fig1_model_comparison_td_cindex.png) — So sánh 5-fold TD C-index & Shuffled-MRI Control.
+  - [`fig1_model_comparison_td_cindex.png`](../scientific_report/figures/longitudinal_survival/fig1_model_comparison_td_cindex.png) — So sánh 5-fold TD C-index & Shuffled-MRI Control (MedicalNet).
   - [`fig2_landmark_horizon_auc.png`](../scientific_report/figures/longitudinal_survival/fig2_landmark_horizon_auc.png) — Landmark 0m→24m vs 12m→36m ROC-AUC.
   - [`fig3_kaplan_meier_12m_landmark.png`](../scientific_report/figures/longitudinal_survival/fig3_kaplan_meier_12m_landmark.png) — Đường cong Kaplan-Meier phân tầng nguy cơ tại mốc 12 tháng.
+  - [`fig4_dynamic_clinical_hr_and_calibration.png`](../scientific_report/figures/longitudinal_survival/fig4_dynamic_clinical_hr_and_calibration.png) — Hazard Ratio Forest Plot & IPCW IBS Calibration.
+  - [`fig5_medicalnet_vs_synthseg_comparison.png`](../scientific_report/figures/longitudinal_survival/fig5_medicalnet_vs_synthseg_comparison.png) — Đối chiếu trực tiếp MedicalNet 512D vs SynthSeg 2.0 Volumetrics.
 
 ## 5. Lệnh tái lập toàn bộ thí nghiệm
 
 ```bash
-# 1. Chạy toàn bộ bộ đối chứng Phase 3 (5-fold CV + Shuffled-MRI Control + Paired Bootstrap)
+# 1. Bộ đối chứng MedicalNet 512D (5-fold CV + Shuffled-MRI Control + Paired Bootstrap)
 python scripts/longitudinal_survival/run_phase3_ablation.py --epochs 80 --n-boot 500 --seed 42
-
-# 2. Vẽ lại toàn bộ 3 biểu đồ vào results/ và scientific_report/figures/longitudinal_survival/
 python scripts/longitudinal_survival/plot_phase3_results.py
+
+# 2. Bộ Dynamic Clinical Time-Dependent Survival (IPCW IBS + Hazard Ratios + fig4)
+python scripts/longitudinal_survival/run_dynamic_clinical_benchmark.py --epochs 80 --n-boot 500 --seed 42
+
+# 3. Bộ SynthSeg 2.0 Anatomical Volumetrics (15D + tốc độ teo + Shuffled Control + fig5)
+python scripts/longitudinal_survival/run_synthseg_experiment.py --epochs 80 --n-boot 500 --seed 42
+python scripts/longitudinal_survival/plot_synthseg_comparison.py
 ```
