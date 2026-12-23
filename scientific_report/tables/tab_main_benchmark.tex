@@ -21,7 +21,8 @@ GRU + Res-Gated + MedicalNet 512D (PCA-32) & $N=1{,}233$ & $0.8518 \pm 0.0193$ &
 \quad \textit{Đối chứng MedicalNet xáo trộn (Shuffled Ctrl)} & $N=1{,}233$ & $0.8514 \pm 0.0195$ & 0.7753 & 0.8264 & 0.8708 \\
 \textbf{GRU + Res-Gated + SynthSeg 2.0 (15D)} & $N=1{,}233$ & $\mathbf{0.8523 \pm 0.0199}$\textsuperscript{a} & 0.7752 & 0.8277 & 0.8733 \\
 \quad \textit{Đối chứng SynthSeg xáo trộn (Shuffled Ctrl)} & $N=1{,}233$ & $0.8513 \pm 0.0203$ & 0.7754 & 0.8255 & 0.8701 \\
-\textit{Dual-Attention (Modality + Temporal) + SynthSeg} & $N=1{,}233$ & \pendingnote{Cập nhật từ nhánh \texttt{son}} & -- & -- & -- \\
+GRU + Masked Mean (3 nguồn, early-stop)\textsuperscript{b} & $N=1{,}233$ & $0.8489 \pm 0.0279$ & 0.7528 & 0.8227 & 0.8668 \\
+\textbf{Dual-Attention: Masked Modality + Temporal}\textsuperscript{b} & $N=1{,}233$ & $0.8505 \pm 0.0280$ & 0.7593 & 0.8254 & 0.8703 \\
 \midrule
 Cox nền tĩnh ($t=0$, Clinical) & $N=686$ & $0.8439 \pm 0.0229$ & \textbf{0.8700} & 0.8374 & 0.8832 \\
 Cox phụ thuộc thời gian (Dynamic Clinical) & $N=686$ & $0.8781 \pm 0.0247$ & 0.8310 & 0.8691 & 0.9019 \\
@@ -30,7 +31,8 @@ Cox phụ thuộc thời gian (Dynamic Clinical) & $N=686$ & $0.8781 \pm 0.0247$
 GRU + Causal Attn (Dynamic Clinical) & $N=686$ & $\mathbf{0.8875 \pm 0.0175}$ & 0.8248 & 0.8494 & 0.8906 \\
 GRU + Res-Gated + SynthSeg 2.0 (15D) & $N=686$ & $0.8846 \pm 0.0169$ & 0.7873 & 0.8533 & 0.8958 \\
 \bottomrule
-\multicolumn{6}{l}{\textsuperscript{a}\scriptsize Vượt đối chứng SynthSeg xáo trộn trên kiểm định \textit{paired bootstrap} 500 lượt ngoài mẫu ($\Delta = +0.0021$, $p_{\text{1-sided}} = 0.048$).}
+\multicolumn{6}{p{0.98\textwidth}}{\textsuperscript{a}\scriptsize Vượt đối chứng SynthSeg xáo trộn trên kiểm định \textit{paired bootstrap} 500 lượt ngoài mẫu ($\Delta = +0.0021$, $p_{\text{1-sided}} = 0.048$).} \\
+\multicolumn{6}{p{0.98\textwidth}}{\textsuperscript{b}\scriptsize Hợp nhất 3 nguồn (Clinical 17D, MedicalNet PCA-32, SynthSeg 15D) trên cùng 5 fold ngoài, tách 20\% tập huấn luyện làm validation dừng sớm; Attention thắng Mean trên 4/5 fold ($\Delta = +0.0016$, CI 95\% $[-0.0034, +0.0069]$ qua 2,000 bootstrap).}
 \end{tabularx}
 }
 \end{table*}

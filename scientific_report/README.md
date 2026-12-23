@@ -101,6 +101,5 @@ latexmk -xelatex main.tex
 
 ## 5. Danh mục cần nhóm kiểm tra trước khi nộp bản cuối
 - [ ] (Tùy chọn) Bổ sung MSV ngay sau tên 4 thành viên trong `config/metadata.tex` nếu cần.
-- [ ] Bổ sung dòng kết quả **Dual-Attention** từ nhánh `son` vào `tables/tab_main_benchmark.tex` (vị trí có đánh dấu `\pendingnote{...}`).
-- [ ] (Khuyến nghị của giảng viên) Việt hóa nhãn trục của các biểu đồ `fig1`–`fig5` bằng script Python trong `scripts/longitudinal_survival/` trước khi xuất bản cuối.
+- [ ] (Khuyến nghị của giảng viên) Việt hóa nhãn trục của các biểu đồ `fig1`–`fig5` bằng script Python trong `scripts/longitudinal_survival/` trước khi xuất bản cuối (`fig6_masked_fusion_comparison.png` và sơ đồ TikZ `fig_architecture_overview.tex` đã 100% tiếng Việt).
 - [ ] Kiểm tra số trang mục tiêu (có thể đóng/mở khối `\appendices` trong `main.tex` nếu có giới hạn trang cứng).

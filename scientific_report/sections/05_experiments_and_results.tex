@@ -71,3 +71,13 @@ Phép kiểm chứng âm tính \textit{Shuffled-MRI Control} bóc tách rõ ràn
     \caption{Đường cong AUC phụ thuộc thời gian tại các mốc Landmark 0 tháng và 12 tháng cho chân trời dự báo chuyển đổi AD 24 tháng và 36 tháng.}
     \label{fig:landmark_auc}
 \end{figure}
+
+\subsection{Đối chứng cơ chế hợp nhất có mặt nạ: Masked Mean và Dual-Attention}
+Trên cùng phân hoạch 5 tầng ngoài của toàn quần thể ($N = 1{,}233$, 303 biến cố AD), chúng tôi so sánh trực tiếp \textit{Masked Mean Fusion} và \textit{Masked Modality Attention} (\textit{Dual-Attention}) hợp nhất đồng thời cả ba nhánh (Clinical 17D, MedicalNet PCA-32 và SynthSeg 15D) với GRU 48 nút ẩn, Attention thời gian 4 đầu và tách 20\% tập huấn luyện làm validation dừng sớm (Hình~\ref{fig:masked_fusion} và Bảng~\ref{tab:main_benchmark}). \textit{Dual-Attention} đạt TD C-index trung bình $0.8505 \pm 0.0280$, cao hơn \textit{Masked Mean} ($0.8489 \pm 0.0279$) một mức $\Delta = +0.0016$ và dẫn trước trên 4/5 tầng kiểm thử; xu hướng vượt nhẹ cũng nhất quán trên toàn bộ các chỉ số phụ gồm LM0 C-index ($0.7593$ so với $0.7528$, thắng 4/5 fold), LM0 AUC@24m ($0.8041$ so với $0.7971$, thắng 3/5 fold), LM12 C-index ($0.8254$ so với $0.8227$, thắng 4/5 fold) và LM12 AUC@36m ($0.8703$ so với $0.8668$, thắng 4/5 fold). Tuy nhiên, khoảng tin cậy 95\% từ 2,000 lượt bootstrap ghép cặp theo bệnh nhân trải từ $-0.0034$ đến $+0.0069$ (chứa $0$), cho thấy lợi ích của việc học trọng số từng lần khám vẫn còn khiêm tốn do 5,282/6,521 mốc ngoài tầng chỉ có duy nhất nguồn lâm sàng. Đáng chú ý, trên 990 mốc đủ cả ba nguồn, trọng số Attention trung bình học được lần lượt là \textbf{38.71\% cho Lâm sàng}, \textbf{32.20\% cho SynthSeg 2.0} và \textbf{29.09\% cho MedicalNet}---tự nhiên ưu tiên lâm sàng và đặt trọng số SynthSeg cao hơn MedicalNet trên 4/5 tầng (lưu ý trọng số này phản ánh cách phối hợp biểu diễn đã học chứ không tự nó chứng minh đóng góp nhân quả độc lập do hai nhánh MRI cùng xuất phát từ một lần chụp).
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig6_masked_fusion_comparison.png}
+    \caption{So sánh TD C-index theo từng tầng kiểm thử giữa Masked Mean và Masked Attention (Dual-Attention 3 nguồn) cùng khoảng tin cậy 95\% qua 2,000 lượt bootstrap ghép cặp theo bệnh nhân.}
+    \label{fig:masked_fusion}
+\end{figure}

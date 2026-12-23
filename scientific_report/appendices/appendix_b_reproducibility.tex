@@ -31,7 +31,7 @@ Môi trường phần mềm & Python 3.11, PyTorch (CUDA), lifelines 0.30, ONNX 
 }
 \end{table}
 
-\textbf{Quy trình tái lập chuẩn (3 lệnh cốt lõi từ thư mục gốc dự án):}
+\textbf{Quy trình tái lập chuẩn (4 lệnh cốt lõi từ thư mục gốc dự án):}
 \begin{enumerate}[leftmargin=1.35em, itemsep=2.5pt, topsep=2pt, parsep=0pt]
     \item \raggedright Benchmark MedicalNet + Shuffled-MRI Control:\\
     {\scriptsize\texttt{python scripts/longitudinal\_survival/run\_phase3\_ablation.py --epochs 80 --n-boot 500 --seed 42}}
@@ -39,6 +39,8 @@ Môi trường phần mềm & Python 3.11, PyTorch (CUDA), lifelines 0.30, ONNX 
     {\scriptsize\texttt{python scripts/longitudinal\_survival/run\_dynamic\_clinical\_benchmark.py --epochs 80 --n-boot 500 --seed 42}}
     \item \raggedright Benchmark SynthSeg 2.0 (15D) + đối chứng MedicalNet:\\
     {\scriptsize\texttt{python scripts/longitudinal\_survival/run\_synthseg\_experiment.py --epochs 80 --n-boot 500 --seed 42}}
+    \item \raggedright Đối chứng Masked Mean và Masked Attention (Dual-Attention 3 nguồn):\\
+    {\scriptsize\texttt{python -m scripts.longitudinal\_survival.fusion}}
 \end{enumerate}
 
 Toàn bộ các bộ kiểm thử tính toàn vẹn không rò rỉ dữ liệu cho chuỗi dọc, lâm sàng động và SynthSeg 2.0 trong thư mục \texttt{tests/} đều vượt qua 100\% trước khi đóng băng kết quả.
