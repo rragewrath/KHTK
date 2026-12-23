@@ -1,0 +1,73 @@
+% ==============================================================================
+% sections/05_experiments_and_results.tex
+% ==============================================================================
+
+\section{THỰC NGHIỆM VÀ KẾT QUẢ}
+
+\subsection{Thiết lập thực nghiệm và thước đo đánh giá}
+Toàn bộ mô hình được đánh giá bằng kiểm định chéo 5 tầng phân tầng theo bệnh nhân (\textit{5-fold stratified patient-level CV}) dựa trên trạng thái biến cố AD và nhóm mức độ hiện diện ảnh MRI (\texttt{NO\_MRI}, \texttt{SINGLE\_MRI}, \texttt{LONGITUDINAL\_MRI}), bảo đảm tuyệt đối không có bệnh nhân nào xuất hiện đồng thời ở tập huấn luyện và kiểm thử. Các bộ tiền xử lý (điền khuyết, chuẩn hóa Z-score, PCA) đều được khớp độc lập trong từng tầng huấn luyện.
+
+Hệ thống thước đo bao phủ cả khả năng phân biệt lẫn hiệu chỉnh xác suất:
+\begin{itemize}[leftmargin=1.15em, itemsep=2pt, topsep=2.5pt, parsep=0pt]
+    \item \textbf{Time-Dependent C-index (TD C-index):} Đánh giá năng lực xếp hạng rủi ro động trên toàn bộ cặp so sánh hợp lệ dọc theo trục thời gian theo dõi.
+    \item \textbf{Phân tích Landmark 0 tháng (LM0) và 12 tháng (LM12):} Đo chỉ số C-index và diện tích dưới đường cong ROC động tại chân trời dự báo 24 tháng và 36 tháng (AUC@24m, AUC@36m) sử dụng duy nhất thông tin tới mốc Landmark.
+    \item \textbf{Hiệu chỉnh IPCW Brier Score, IBS và Kaplan--Meier:} Kiểm định độ chính xác xác suất sống sót \citep{graf1999assessment} cùng kiểm định log-rank phân tầng nhóm nguy cơ.
+    \item \textbf{Kiểm định ý nghĩa thống kê:} Thực hiện 500 lượt \textit{paired bootstrap} trên dự đoán ngoài mẫu (\textit{out-of-fold}) cho từng cặp mô hình đối chứng.
+\end{itemize}
+
+\subsection{Giá trị của dữ liệu lâm sàng động và sống còn phụ thuộc thời gian (RQ1)}
+\input{tables/tab_main_benchmark}
+Kết quả tổng hợp tại Bảng~\ref{tab:main_benchmark} và Hình~\ref{fig:td_cindex} khẳng định bước nhảy vọt khi chuyển từ mô hình tĩnh sang mô hình dọc phụ thuộc thời gian. Trên toàn quần thể ($N = 1{,}233$, 303 biến cố AD), hồi quy Cox tĩnh tại $t=0$ đạt TD C-index $0.8105 \pm 0.0241$. Khi cập nhật các đặc trưng lâm sàng động theo thời gian, Cox phụ thuộc thời gian tăng vọt lên $0.8401 \pm 0.0258$ ($+0.0296$, $p < 0.002$), đồng thời nâng LM12 AUC@36m từ $0.8626$ lên $0.8823$. Việc thay thế lớp tuyến tính bằng mạng chuỗi sâu \textit{GRU + Causal Temporal Attention} tiếp tục đẩy TD C-index lên $0.8488 \pm 0.0274$ trên toàn quần thể và $0.8875 \pm 0.0175$ trên tập con có MRI ($N = 686$).
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig1_model_comparison_td_cindex.png}
+    \caption{So sánh TD C-index trung bình (5-fold CV) giữa các mô hình tĩnh, lâm sàng động, đa phương thức và đối chứng MRI xáo trộn trên $N=1{,}233$ và $N=686$.}
+    \label{fig:td_cindex}
+\end{figure}
+
+Bên cạnh khả năng xếp hạng rủi ro, Hình~\ref{fig:km_landmark} minh họa phân tầng đường cong sống sót Kaplan--Meier tại mốc Landmark 12 tháng cho thấy sự tách biệt rõ rệt giữa nhóm nguy cơ cao và thấp (kiểm định log-rank $\chi^2 = 337.61$, $p = 4.89 \times 10^{-74}$). Phân tích tỷ số nguy cơ (Hazard Ratio) và đường cong hiệu chỉnh IPCW Brier/IBS ở Hình~\ref{fig:dynamic_hr} tiếp tục xác nhận các biến nhận thức--chức năng động (ADAS13, CDR-SB, FAQ và vận tốc suy giảm theo năm) là những yếu tố chi phối mạnh nhất đến xác suất chuyển đổi AD và giúp cải thiện rõ rệt độ hiệu chỉnh xác suất sống sót.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig3_kaplan_meier_12m_landmark.png}
+    \caption{Đường cong sống sót Kaplan--Meier phân tầng nguy cơ tại mốc Landmark 12 tháng trên dự đoán ngoài mẫu ($\chi^2 = 337.61$, $p = 4.89 \times 10^{-74}$).}
+    \label{fig:km_landmark}
+\end{figure}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.96\textwidth]{fig4_dynamic_clinical_hr_and_calibration.png}
+    \caption{Phân tích tỷ số nguy cơ (Hazard Ratio) của các đặc trưng lâm sàng động và đường cong đánh giá hiệu chỉnh xác suất sống sót theo thời gian (IPCW Brier Score và IBS).}
+    \label{fig:dynamic_hr}
+\end{figure*}
+
+\subsection{Đối chứng biểu diễn MRI 3D: MedicalNet 512D với SynthSeg 2.0 15D (RQ2)}
+\input{tables/tab_synthseg_vs_medicalnet}
+Một phát hiện trung tâm của nghiên cứu nằm ở sự chênh lệch lớn giữa hai trường phái biểu diễn MRI 3D trên cùng kiến trúc học sâu và cùng tập kiểm định (Bảng~\ref{tab:mri_representation} và Hình~\ref{fig:mednet_vs_synthseg}). Khi huấn luyện chỉ sử dụng dữ liệu MRI ($N = 686$, 177 biến cố AD):
+\begin{itemize}[leftmargin=1.15em, itemsep=2pt, topsep=2.5pt, parsep=0pt]
+    \item \textbf{MedicalNet 512D đóng băng} chỉ đạt TD C-index $0.6094$ với Cox phụ thuộc thời gian (PCA-16) và $0.5562$ với GRU + Causal Attention (PCA-32; LM12 AUC@36m chỉ đạt $0.5880$), phản ánh độ yếu của đặc trưng hộp đen đa cơ quan khi áp dụng cho thoái hóa não tinh vi.
+    \item \textbf{SynthSeg 2.0 (15D chuẩn hóa eTIV + tốc độ teo)} tạo bước nhảy vọt từ $+0.10$ đến $+0.16$ điểm: đạt $0.7058 \pm 0.0382$ với TV-Cox và \textbf{$0.7187 \pm 0.0425$} với GRU + Causal Attention (LM0 C-index $0.6712$, LM12 C-index $0.7263$ và \textbf{LM12 AUC@36m đạt $0.7460$}).
+\end{itemize}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.98\textwidth]{fig5_medicalnet_vs_synthseg_comparison.png}
+    \caption{Đối chứng toàn diện giữa MedicalNet 512D đóng băng và SynthSeg 2.0 15D trên ba khía cạnh: (A) tín hiệu MRI đơn nguồn ($N=686$), (B) giá trị sàng lọc sớm tại mốc nền với lâm sàng cơ bản ($N=686$), và (C) TD C-index trên toàn quần thể ($N=1{,}233$).}
+    \label{fig:mednet_vs_synthseg}
+\end{figure*}
+
+\subsection{Giá trị thực chất của hợp nhất đa phương thức qua Shuffled-MRI Control (RQ3)}
+Phép kiểm chứng âm tính \textit{Shuffled-MRI Control} bóc tách rõ ràng ranh giới giữa tăng điểm do nhiễu lịch trình và tín hiệu sinh học thực sự từ não bộ:
+\begin{enumerate}[leftmargin=1.35em, itemsep=2.2pt, topsep=2.5pt, parsep=0pt]
+    \item \textbf{Với MedicalNet 512D:} Dù \textit{GRU + Res-Gated + MedicalNet} đạt TD C-index $0.8518$ trên $N=1{,}233$, phiên bản đối chứng MedicalNet xáo trộn cũng đạt $0.8514$ ($p = 0.326$, không có ý nghĩa thống kê). Điều này chứng minh phần tăng điểm so với \textit{GRU Clinical} ($0.8488$) chủ yếu đến từ tín hiệu gián tiếp của sự hiện diện/lịch trình chụp MRI chứ không đến từ nội dung vector 512 chiều.
+    \item \textbf{Với SynthSeg 2.0 trong kịch bản sàng lọc sớm (chỉ có Tuổi, Giới tính, Học vấn, MMSE):} Bổ sung SynthSeg 2.0 trên $N=686$ nâng TD C-index từ $0.7430$ lên $0.7598$ (vượt $+0.0243$ so với đối chứng xáo trộn $0.7355$), đặc biệt đẩy mạnh \textbf{LM0 C-index từ $0.6851$ lên $0.7227$} ($+0.0376$ so với lâm sàng cơ bản và \textbf{$+0.0590$} so với đối chứng xáo trộn $0.6637$) cùng LM12 AUC@36m từ $0.7633$ lên $0.7829$. Xu hướng nhất quán tương tự xuất hiện trên toàn quần thể $N=1{,}233$ (TD C-index $0.7202 \to 0.7350$; LM0 C-index $0.6439 \to 0.6788$).
+    \item \textbf{Với SynthSeg 2.0 kết hợp toàn bộ lâm sàng động chuyên sâu:} Mô hình \textit{GRU + Res-Gated + SynthSeg 2.0} đạt mức TD C-index cao nhất toàn dự án là \textbf{$0.8523 \pm 0.0199$} trên $N=1{,}233$, \textbf{vượt qua đối chứng SynthSeg xáo trộn ($0.8513$) với ý nghĩa thống kê một phía} ($\Delta = +0.0021$, $p_{\text{1-sided}} = 0.048$ qua 500 paired bootstrap). Đồng thời, trên nhóm có MRI ($N=686$), TV-Cox kết hợp SynthSeg 2.0 nâng LM0 C-index từ $0.8310$ lên \textbf{$0.8462$} ($+0.0152$) và đạt đỉnh \textbf{LM12 AUC@36m = $0.9051$} (minh họa thêm tiến triển AUC theo chân trời tại Hình~\ref{fig:landmark_auc}).
+\end{enumerate}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig2_landmark_horizon_auc.png}
+    \caption{Đường cong AUC phụ thuộc thời gian tại các mốc Landmark 0 tháng và 12 tháng cho chân trời dự báo chuyển đổi AD 24 tháng và 36 tháng.}
+    \label{fig:landmark_auc}
+\end{figure}

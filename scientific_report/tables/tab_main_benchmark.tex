@@ -1,0 +1,36 @@
+% ==============================================================================
+% tables/tab_main_benchmark.tex
+% Bảng II: Kết quả thực nghiệm chính (5-fold patient-level CV, N=1,233 và N=686)
+% ==============================================================================
+
+\begin{table*}[!t]
+\centering
+\caption{TỔNG HỢP KẾT QUẢ KIỂM ĐỊNH CHÉO 5 TẦNG THEO BỆNH NHÂN TRÊN TOÀN QUẦN THỂ ($N = 1{,}233$; 303 AD) VÀ TẬP CÓ MRI ($N = 686$; 177 AD)}
+\label{tab:main_benchmark}
+{\footnotesize
+\setstretch{1.15}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{L{1.75} C{0.55} C{0.75} C{0.62} C{0.62} C{0.62}}
+\toprule
+\textbf{Mô hình / Cấu hình} & \textbf{Quần thể} & \textbf{TD C-index} ($\text{TB} \pm \text{ĐLC}$) & \textbf{LM0 C-index} & \textbf{LM12 C-index} & \textbf{LM12 AUC@36m} \\
+\midrule
+Cox nền tĩnh ($t=0$, Clinical) & $N=1{,}233$ & $0.8105 \pm 0.0241$ & 0.8077 & 0.8134 & 0.8626 \\
+Cox phụ thuộc thời gian (Dynamic Clinical) & $N=1{,}233$ & $0.8401 \pm 0.0258$ & 0.7895 & 0.8371 & \textbf{0.8823} \\
+GRU + Causal Attn (Dynamic Clinical) & $N=1{,}233$ & $0.8488 \pm 0.0274$ & 0.7741 & 0.8181 & 0.8601 \\
+GRU + Res-Gated + MedicalNet 512D (PCA-32) & $N=1{,}233$ & $0.8518 \pm 0.0193$ & 0.7732 & 0.8268 & 0.8708 \\
+\quad \textit{Đối chứng MedicalNet xáo trộn (Shuffled Ctrl)} & $N=1{,}233$ & $0.8514 \pm 0.0195$ & 0.7753 & 0.8264 & 0.8708 \\
+\textbf{GRU + Res-Gated + SynthSeg 2.0 (15D)} & $N=1{,}233$ & $\mathbf{0.8523 \pm 0.0199}$\textsuperscript{a} & 0.7752 & 0.8277 & 0.8733 \\
+\quad \textit{Đối chứng SynthSeg xáo trộn (Shuffled Ctrl)} & $N=1{,}233$ & $0.8513 \pm 0.0203$ & 0.7754 & 0.8255 & 0.8701 \\
+\textit{Dual-Attention (Modality + Temporal) + SynthSeg} & $N=1{,}233$ & \pendingnote{Cập nhật từ nhánh \texttt{son}} & -- & -- & -- \\
+\midrule
+Cox nền tĩnh ($t=0$, Clinical) & $N=686$ & $0.8439 \pm 0.0229$ & \textbf{0.8700} & 0.8374 & 0.8832 \\
+Cox phụ thuộc thời gian (Dynamic Clinical) & $N=686$ & $0.8781 \pm 0.0247$ & 0.8310 & 0.8691 & 0.9019 \\
+\textbf{Cox phụ thuộc thời gian + SynthSeg 2.0 (15D)} & $N=686$ & $0.8780 \pm 0.0234$ & 0.8462 & \textbf{0.8702} & \textbf{0.9051} \\
+\quad \textit{Đối chứng SynthSeg xáo trộn (Shuffled Ctrl)} & $N=686$ & $0.8758 \pm 0.0247$ & 0.8316 & 0.8680 & 0.9013 \\
+GRU + Causal Attn (Dynamic Clinical) & $N=686$ & $\mathbf{0.8875 \pm 0.0175}$ & 0.8248 & 0.8494 & 0.8906 \\
+GRU + Res-Gated + SynthSeg 2.0 (15D) & $N=686$ & $0.8846 \pm 0.0169$ & 0.7873 & 0.8533 & 0.8958 \\
+\bottomrule
+\multicolumn{6}{l}{\textsuperscript{a}\scriptsize Vượt đối chứng SynthSeg xáo trộn trên kiểm định \textit{paired bootstrap} 500 lượt ngoài mẫu ($\Delta = +0.0021$, $p_{\text{1-sided}} = 0.048$).}
+\end{tabularx}
+}
+\end{table*}

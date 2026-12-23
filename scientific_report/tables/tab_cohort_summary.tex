@@ -1,0 +1,33 @@
+% ==============================================================================
+% tables/tab_cohort_summary.tex
+% Bảng I: Thống kê quần thể dọc ADNI MCI (cohort after_308)
+% ==============================================================================
+
+\begin{table}[!t]
+\centering
+\caption{THỐNG KÊ QUẦN THỂ DỌC ADNI MCI (\textit{AFTER\_308})}
+\label{tab:cohort}
+{\footnotesize
+\setstretch{1.15}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\columnwidth}{L{1.45} R{0.55}}
+\toprule
+\textbf{Đặc trưng quần thể} & \textbf{Giá trị} \\
+\midrule
+Tổng bệnh nhân MCI (dòng thời gian) & 1,284 \\
+Quần thể sống còn hợp lệ (theo dõi $>0$ tháng) & 1,233 \\
+Số biến cố chuyển đổi sang AD ($E = 1$) & 303 (24.6\%) \\
+Tổng số mốc sự kiện dọc (cửa sổ $\pm 30$ ngày) & 6,577 \\
+\quad Mốc hợp nhất (\texttt{CLIN\_AND\_MRI}) & 1,025 (15.6\%) \\
+\quad Mốc chỉ lâm sàng (\texttt{CLIN\_ONLY}) & 5,298 (80.6\%) \\
+\quad Mốc chỉ MRI (\texttt{MRI\_ONLY}) & 254 (3.9\%) \\
+\midrule
+Bệnh nhân có $\ge 1$ ảnh MRI (tập con sống còn) & 686 (177 AD) \\
+\quad Có đúng 1 lần chụp MRI & 432 (137 AD) \\
+\quad Có $\ge 2$ lần chụp MRI (MRI dọc) & 254 (40 AD) \\
+\quad Có $\ge 3$ lần chụp MRI & 146 (17 AD) \\
+Độ phủ trích xuất SynthSeg 2.0 trên mốc MRI & 1,279 / 1,279 (100\%) \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}

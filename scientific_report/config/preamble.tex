@@ -1,0 +1,174 @@
+% ==============================================================================
+% config/preamble.tex
+% Chuẩn IEEEtran 2 cột (khổ A4) kết hợp ưu tiên tuyệt đối các yêu cầu định dạng
+% của Giảng viên (TS. Nguyễn Thế Hoàng Anh - INT 3421 55: Khoa học thần kinh,
+% Trường ĐH Công nghệ, ĐHQGHN), kế thừa 100% cấu hình đã kiểm duyệt từ bài giữa kỳ.
+% Biên dịch bắt buộc bằng XeLaTeX + Biber.
+% ==============================================================================
+
+% 1. Phông chữ Times New Roman chuẩn yêu cầu giảng viên (yêu cầu XeLaTeX)
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+
+% 2. Lề A4 cân đối chuẩn IEEE 2 cột (vùng chữ rộng 181mm = 7.126in)
+\usepackage[
+  a4paper,
+  top=18.3mm,
+  bottom=19.3mm,
+  left=14.5mm,
+  right=14.5mm,
+  columnsep=5.8mm,
+  footskip=7.5mm
+]{geometry}
+
+% 3. Giãn dòng chuẩn giảng viên: Multiple 1.3 trên MS Word Times New Roman 10pt
+%    (trên IEEEtran 10pt với baselineskip=12pt, \setstretch{1.25} cho 15.0pt)
+\usepackage{setspace}
+\setstretch{1.25}
+
+% Khoảng cách đoạn co giãn nhẹ giúp 2 cột cân đối, tránh hở trắng đột ngột
+\setlength{\parskip}{0.4pt plus 1.2pt minus 0.2pt}
+
+% 4. Chống ngắt gạch nối làm vỡ âm tiết tiếng Việt trên lưới 2 cột
+\pretolerance=10000
+\tolerance=2000
+\emergencystretch=1.8em
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\widowpenalty=2500
+\clubpenalty=2500
+
+% 5. Toán học, bảng biểu, hình vẽ, sơ đồ vector TikZ và liên kết
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{dblfloatfix}
+\usepackage{balance}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds, calc}
+
+% Đường dẫn ảnh mặc định
+\graphicspath{{figures/}{figures/longitudinal_survival/}{figures/model_comparison/}{figures/diagrams/}}
+
+% 6. Hệ thống trích dẫn Tài liệu tham khảo chuẩn HARVARD (tác giả - năm)
+%    theo đúng yêu cầu ưu tiên của giảng viên, quản lý chuyên nghiệp qua BibLaTeX + Biber
+\usepackage[
+  backend=biber,
+  style=authoryear,
+  citestyle=authoryear,
+  natbib=true,
+  maxcitenames=2,
+  mincitenames=1,
+  maxbibnames=6,
+  minbibnames=3,
+  uniquename=false,
+  uniquelist=false,
+  dashed=false,
+  giveninits=true,
+  terseinits=false,
+  doi=false,
+  isbn=false,
+  url=false,
+  eprint=true
+]{biblatex}
+\addbibresource{bib/references.bib}
+
+% Tinh chỉnh hiển thị kiểu Harvard sạch đẹp giống bài giữa kỳ:
+% Dùng "&" trước tác giả cuối, phân cách nhiều trích dẫn bằng "; ", bỏ "In:" cho bài báo tạp chí
+\renewcommand*{\finalnamedelim}{\addspace\&\space}
+\renewcommand*{\multicitedelim}{\addsemicolon\space}
+\DeclareNameAlias{sortname}{family-given}
+\DeclareFieldFormat[article,inproceedings,incollection,misc,unpublished]{title}{`#1'}
+\DeclareFieldFormat{pages}{\mkpageprefix[bookpagination]{#1}}
+\renewbibmacro{in:}{%
+  \ifentrytype{article}{}{\printtext{\bibstring{in}\intitlepunct}}%
+}
+\renewcommand*{\bibfont}{\footnotesize\setstretch{1.20}}
+\setlength{\bibitemsep}{4.0pt}
+\setlength{\bibhang}{1.3em}
+
+% Hyperref nạp sau cùng để liên kết nội bộ mượt mà, ẩn khung màu chuẩn in ấn
+\usepackage[hidelinks, unicode=true]{hyperref}
+
+% 7. Việt hóa toàn bộ nhãn chuẩn IEEE
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\IEEEkeywordsname}{Từ khóa}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{BẢNG}
+\renewcommand{\appendixname}{PHỤ LỤC}
+
+% 8. Tinh chỉnh khoảng cách float và công thức gọn gàng chuẩn IEEE 2 cột
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{7pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{8.5pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{5.5pt}
+\setlength{\belowcaptionskip}{3.5pt}
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{6.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{6.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4.5pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{4.5pt plus 1pt minus 1pt}%
+}
+
+\makeatletter
+% Đánh số trang giữa chân trang trên mọi trang (kể cả trang đầu)
+\def\ps@IEEEtitlepagestyle{%
+  \def\@oddhead{}%
+  \def\@evenhead{}%
+  \def\@oddfoot{\hfil\footnotesize\thepage\hfil}%
+  \def\@evenfoot{\hfil\footnotesize\thepage\hfil}%
+}
+\def\ps@plain{%
+  \def\@oddhead{}%
+  \def\@evenhead{}%
+  \def\@oddfoot{\hfil\footnotesize\thepage\hfil}%
+  \def\@evenfoot{\hfil\footnotesize\thepage\hfil}%
+}
+
+% Loại bỏ \scshape ở tiêu đề mục để không lỗi chữ hoa tiếng Việt có dấu
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {1.95ex \@plus 1.1ex \@minus 0.35ex}{0.75ex \@plus 0.35ex \@minus 0.1ex}%
+  {\normalfont\normalsize\centering\bfseries\setstretch{1.08}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {1.45ex \@plus 0.8ex \@minus 0.25ex}{0.5ex \@plus 0.25ex \@minus 0.1ex}%
+  {\normalfont\normalsize\itshape\bfseries\setstretch{1.1}}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\parindent}%
+  {0.7ex \@plus 0.3ex \@minus 0.1ex}{0ex}%
+  {\normalfont\normalsize\itshape}}
+
+% Chú thích BẢNG (trên bảng, căn giữa, bỏ \scshape) và Hình (dưới hình) chuẩn IEEE
+\long\def\@makecaption#1#2{%
+  \ifx\@captype\@IEEEtablestring%
+    \footnotesize\bgroup\par\centering\textbf{#1}\par\vspace{1.5pt}%
+    \normalfont\footnotesize #2\par\egroup%
+    \vspace{\belowcaptionskip}%
+  \else%
+    \vspace{\abovecaptionskip}%
+    \footnotesize\sbox\@tempboxa{#1. #2}%
+    \ifdim \wd\@tempboxa >\hsize%
+      #1. #2\par%
+    \else%
+      \global \@minipagefalse%
+      \hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
+    \fi%
+  \fi}
+
+% Khối Tóm tắt và Từ khóa chuẩn IEEE tiếng Việt (bỏ \scshape)
+\renewenvironment{abstract}{%
+  \par\indent\normalfont\@IEEEabskeysecsize\bfseries\upshape\setstretch{1.22}%
+  \textit{\abstractname---}\,\ignorespaces
+}{\par\vspace{0.45\baselineskip}}
+
+\renewenvironment{IEEEkeywords}{%
+  \par\indent\normalfont\@IEEEabskeysecsize\bfseries\upshape\setstretch{1.22}%
+  \textit{\IEEEkeywordsname---}\,\ignorespaces
+}{\par\vspace{4pt}}
+\makeatother
+
+\pagestyle{plain}

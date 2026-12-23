@@ -1,0 +1,37 @@
+% ==============================================================================
+% config/macros.tex
+% Các lệnh tiện ích, kiểu cột bảng và ký hiệu toán học dùng thống nhất toàn bài.
+% ==============================================================================
+
+% Kiểu cột tabularx co giãn theo tỷ lệ chiều rộng (giống bài giữa kỳ)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\hsize=#1\hsize\linewidth=\hsize}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash\hsize=#1\hsize\linewidth=\hsize}X}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash\hsize=#1\hsize\linewidth=\hsize}X}
+
+% Bảng màu học thuật nhã nhặn cho sơ đồ TikZ (tương thích in màu lẫn đen trắng)
+\definecolor{uetNavy}{RGB}{24, 58, 102}
+\definecolor{uetBlue}{RGB}{44, 114, 178}
+\definecolor{uetTeal}{RGB}{27, 128, 112}
+\definecolor{uetAmber}{RGB}{196, 118, 22}
+\definecolor{uetGray}{RGB}{92, 100, 110}
+\definecolor{uetBgLight}{RGB}{244, 247, 251}
+\definecolor{uetBgWarm}{RGB}{253, 248, 240}
+\definecolor{uetBgTeal}{RGB}{240, 249, 247}
+
+% Nhãn ghi chú chỗ cần điền bổ sung của nhóm (chuyển thành rỗng khi nộp bản cuối)
+\newcommand{\pendingnote}[1]{\textcolor{uetAmber}{\textbf{[Cần bổ sung: #1]}}}
+
+% Ký hiệu toán học thống nhất cho bài toán sống còn phụ thuộc thời gian
+\newcommand{\Rset}{\mathcal{R}}
+\newcommand{\Hhist}{\mathcal{H}}
+\newcommand{\Loss}{\mathcal{L}}
+\newcommand{\ExpVal}{\mathbb{E}}
+\newcommand{\mclin}{m^{\text{clin}}}
+\newcommand{\mmri}{m^{\text{mri}}}
+\newcommand{\xclin}{\mathbf{x}^{\text{clin}}}
+\newcommand{\xmri}{\mathbf{x}^{\text{mri}}}
+\newcommand{\hvec}{\mathbf{h}}
+\newcommand{\zvec}{\mathbf{z}}
+\newcommand{\dt}{\Delta t}
+\newcommand{\cindex}{\text{C-index}}
+\newcommand{\tdcindex}{\text{TD C-index}}

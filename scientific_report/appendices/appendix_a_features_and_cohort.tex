@@ -1,0 +1,43 @@
+% ==============================================================================
+% appendices/appendix_a_features_and_cohort.tex
+% Phụ lục A: Danh mục đầy đủ 15 đặc trưng giải phẫu SynthSeg 2.0 & lâm sàng động
+% ==============================================================================
+
+\section{DANH MỤC ĐẶC TRƯNG ĐA PHƯƠNG THỨC}
+\label{app:features}
+
+Bảng~\ref{tab:synthseg_features} tóm tắt 15 đặc trưng giải phẫu não được tổng hợp từ 33 kênh đầu ra của mạng 3D U-Net SynthSeg 2.0 \citep{billot2023synthseg} trên toàn bộ 1,279 mốc MRI hợp lệ thuộc dòng thời gian ADNI MCI. Toàn bộ 12 chỉ số cắt ngang được chuẩn hóa theo tổng thể tích nội sọ ước lượng ($\text{eTIV}$, đơn vị $\text{mm}^3$) nhằm khử nhiễu kích thước đầu giữa các cá thể, còn 3 tốc độ teo não dọc được tính hoàn toàn nhân quả dựa trên lần chụp MRI liền trước của chính bệnh nhân đó ($t_{k-1} < t_k$, với cận dưới $\Delta t \ge 0.25$ năm để tránh khuếch đại nhiễu chia cho khoảng thời gian quá ngắn).
+
+\begin{table}[!ht]
+\centering
+\caption{DANH MỤC 15 ĐẶC TRƯNG GIẢI PHẪU SYNTHSEG 2.0}
+\label{tab:synthseg_features}
+{\scriptsize
+\setstretch{1.15}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\columnwidth}{L{0.96} L{1.04}}
+\toprule
+\textbf{Tên biến đặc trưng} & \textbf{Định nghĩa \& ý nghĩa sinh học} \\
+\midrule
+\texttt{hipp\_total\_rel} & Tổng thể tích hồi hải mã trái+phải / eTIV \\
+\texttt{hipp\_asym} & Bất đối xứng $(L - R)/(L + R)$ hồi hải mã \\
+\texttt{amyg\_total\_rel} & Tổng thể tích hạch hạnh nhân trái+phải / eTIV \\
+\texttt{lat\_vent\_total\_rel} & Tổng thể tích não thất bên trái+phải / eTIV \\
+\texttt{inf\_lat\_vent\_total\_rel} & Sừng thái dương não thất bên trái+phải / eTIV \\
+\texttt{third\_vent\_rel} & Thể tích não thất III / eTIV \\
+\texttt{cortex\_total\_rel} & Tổng thể tích chất xám vỏ não / eTIV \\
+\texttt{wm\_total\_rel} & Tổng thể tích chất trắng đại não / eTIV \\
+\texttt{subcort\_gm\_rel} & Chất xám dưới vỏ (đồi thị, nhân đuôi, bèo sẫm...) / eTIV \\
+\texttt{csf\_rel} & Thể tích dịch não tủy (CSF) / eTIV \\
+\texttt{hipp\_to\_inf\_vent\_log\_ratio} & $\log\bigl((V_{\text{hipp}}+1)/(V_{\text{inf\_vent}}+1)\bigr)$ \\
+\texttt{brain\_parenchymal\_frac} & Phân suất nhu mô não toàn phần / eTIV \\
+\midrule
+\texttt{delta\_hipp\_rel\_per\_yr} & Tốc độ teo hồi hải mã nhân quả ($\Delta/\text{năm}$) \\
+\texttt{delta\_vent\_rel\_per\_yr} & Tốc độ giãn não thất bên nhân quả ($\Delta/\text{năm}$) \\
+\texttt{delta\_cortex\_rel\_per\_yr} & Tốc độ teo vỏ não nhân quả ($\Delta/\text{năm}$) \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+Song song với nhánh MRI, nhánh lâm sàng động bao gồm: biến nền cố định (tuổi tại mốc MCI đầu tiên, giới tính, số năm học vấn, số alen \textit{APOE4}); các chỉ số nhận thức--chức năng cập nhật theo từng lần khám (MMSE, ADAS13, CDR-SB, FAQ, RAVLT tức thì); biến thiên so với mốc nền và vận tốc thay đổi theo năm ($\Delta/\Delta t$); cùng các biến mặt nạ thời gian ($\mclin, \mmri, \dt_{\text{clin}}, \dt_{\text{mri}}$).

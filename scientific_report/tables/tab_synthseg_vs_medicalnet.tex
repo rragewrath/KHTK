@@ -1,0 +1,30 @@
+% ==============================================================================
+% tables/tab_synthseg_vs_medicalnet.tex
+% Bảng III: Đối chứng biểu diễn MRI 3D (MedicalNet vs. SynthSeg 2.0) & Sàng lọc sớm
+% ==============================================================================
+
+\begin{table}[!t]
+\centering
+\caption{ĐỐI CHỨNG TÍN HIỆU MRI ĐƠN NGUỒN VÀ GIÁ TRỊ SÀNG LỌC SỚM TRÊN NHÓM CÓ MRI ($N = 686$; 177 AD)}
+\label{tab:mri_representation}
+{\footnotesize
+\setstretch{1.15}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\columnwidth}{L{1.42} C{0.48} C{0.48} C{0.52}}
+\toprule
+\textbf{Cấu hình thí nghiệm} & \textbf{TD C-idx} & \textbf{LM0 C-idx} & \textbf{LM12 AUC36} \\
+\midrule
+\multicolumn{4}{l}{\textit{A. Chỉ dùng MRI (MRI-only)}} \\
+TV-Cox + MedicalNet (PCA-16) & 0.6094 & 0.5176 & 0.6078 \\
+GRU + Attn + MedicalNet (PCA-32) & 0.5562 & 0.4886 & 0.5880 \\
+TV-Cox + SynthSeg 2.0 (15D) & 0.7058 & 0.6448 & 0.7186 \\
+\textbf{GRU + Attn + SynthSeg 2.0 (15D)} & \textbf{0.7187} & \textbf{0.6712} & \textbf{0.7460} \\
+\midrule
+\multicolumn{4}{l}{\textit{B. Sàng lọc sớm (Tuổi, Giới, Học vấn, MMSE)}} \\
+Lâm sàng cơ bản (Basic Clin) & 0.7430 & 0.6851 & 0.7633 \\
+Basic Clin + SynthSeg xáo trộn & 0.7355 & 0.6637 & 0.7537 \\
+\textbf{Basic Clin + SynthSeg 2.0 thật} & \textbf{0.7598} & \textbf{0.7227} & \textbf{0.7829} \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}

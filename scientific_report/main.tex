@@ -1,34 +1,54 @@
+% !TeX program = xelatex
+% !BIB program = biber
+% ==============================================================================
+% main.tex — File gốc duy nhất của báo cáo Dự án cuối kỳ
+% Học phần INT 3421 55: Khoa học thần kinh (ĐH Công nghệ, ĐHQGHN)
+% Chuẩn bố cục IEEEtran 2 cột (A4) kết hợp yêu cầu ưu tiên của Giảng viên:
+%   - Phông chữ: Times New Roman (XeLaTeX)
+%   - Giãn dòng: Multiple 1.3 (setstretch 1.25 trên IEEEtran 10pt)
+%   - Ngôn ngữ: Tiếng Việt; Trích dẫn tài liệu tham khảo: kiểu Harvard
+% ==============================================================================
 
-\documentclass[12pt,a4paper]{article}
+\documentclass[conference, a4paper]{IEEEtran}
 
-\input{preamble.tex}
-
-\title{MRI and Clinical Feature Integration for
-Survival Analysis of Alzheimer's Disease Progression}
-\author{BTL Neuroscience Research Team}
-\date{\today}
+% Nạp cấu hình định dạng, ký hiệu toán học và thông tin đề tài/nhóm tác giả
+\input{config/preamble}
+\input{config/macros}
+\input{config/metadata}
 
 \begin{document}
 
 \maketitle
+\thispagestyle{plain}
 
+% Tóm tắt và Từ khóa (chuẩn IEEE không chứa công thức hay chú thích chân trang)
 \input{sections/00_abstract}
+
+% Nội dung chính (7 mục đánh số La Mã chuẩn IEEE & yêu cầu giảng viên)
 \input{sections/01_introduction}
-\input{sections/02_related_work}
-\input{sections/03_data_and_cohort}
-\input{sections/04_mri_preprocessing}
-\input{sections/05_feature_engineering}
-\input{sections/06_survival_models}
-\input{sections/07_experimental_setup}
-\input{sections/08_results}
-\input{sections/09_discussion}
-\input{sections/10_limitations}
-\input{sections/11_conclusion}
+\input{sections/02_theoretical_background}
+\input{sections/03_data_and_preprocessing}
+\input{sections/04_methodology}
+\input{sections/05_experiments_and_results}
+\input{sections/06_discussion_and_limitations}
+\input{sections/07_conclusion}
 
-\bibliographystyle{plain}
-\bibliography{references}
+% ==============================================================================
+% TÀI LIỆU THAM KHẢO (KHÔNG ĐÁNH SỐ, CHUẨN HARVARD — BIBER/BIBLATEX)
+% ==============================================================================
+\clearpage
+\section*{TÀI LIỆU THAM KHẢO}
+\begingroup
+\raggedright
+\printbibliography[heading=none]
+\endgroup
 
-\appendix
-\input{appendices/appendix_reproducibility}
+% ==============================================================================
+% PHỤ LỤC (Tách riêng theo mô-đun; có thể đóng mở tùy giới hạn trang khi nộp)
+% ==============================================================================
+\clearpage
+\appendices
+\input{appendices/appendix_a_features_and_cohort}
+\input{appendices/appendix_b_reproducibility}
 
 \end{document}

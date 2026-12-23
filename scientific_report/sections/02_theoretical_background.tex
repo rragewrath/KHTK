@@ -1,0 +1,23 @@
+% ==============================================================================
+% sections/02_theoretical_background.tex
+% ==============================================================================
+
+\section{\texorpdfstring{NỀN TẢNG LÝ THUYẾT VÀ\\CÁC NGHIÊN CỨU LIÊN QUAN}{NỀN TẢNG LÝ THUYẾT VÀ CÁC NGHIÊN CỨU LIÊN QUAN}}
+
+\subsection{Phân tích sống còn phụ thuộc thời gian}
+Trong phân tích sống còn cổ điển, mô hình tỷ lệ nguy cơ Cox \citep{cox1972regression} biểu diễn hàm nguy cơ tức thời tại thời điểm $t$ dưới dạng $h(t \mid \mathbf{x}) = h_0(t)\exp(f(\mathbf{x}))$, trong đó $h_0(t)$ là hàm nguy cơ nền và $f(\mathbf{x})$ là điểm rủi ro tuyến tính cố định theo biến nền $\mathbf{x}$ tại $t=0$. Giả định tỷ lệ nguy cơ bất biến theo thời gian này thường bị vi phạm trong bệnh lý thoái hóa thần kinh, nơi điểm nhận thức và cấu trúc não thay đổi mạnh trong suốt quá trình theo dõi.
+
+Khung quá trình đếm (\textit{counting process}) của \citet{andersen1982cox} mở rộng mô hình Cox sang biến phụ thuộc thời gian $\mathbf{x}(t)$: lịch sử của mỗi bệnh nhân $i$ được chia thành các khoảng nối tiếp $(t_{\text{start}}, t_{\text{stop}}]$, và hàm nguy cơ phụ thuộc vào toàn bộ lịch sử quan sát $\Hhist_i(t)$ cho tới trước thời điểm $t$:
+\begin{equation}
+    h_i(t \mid \Hhist_i(t)) = h_0(t)\exp\bigl(r_i(t)\bigr), \qquad r_i(t) = f_\theta\bigl(\Hhist_i(t)\bigr).
+    \label{eq:td_cox_hazard}
+\end{equation}
+Đánh giá chất lượng xếp hạng rủi ro của các mô hình sống còn dựa trên chỉ số tương hợp C-index \citep{harrell1982evaluating,uno2011cstatistics}, trong khi chất lượng hiệu chỉnh xác suất sống sót tại chân trời dự báo $\tau$ được đo bằng điểm Brier có trọng số nghịch đảo xác suất kiểm duyệt (IPCW Brier Score) và tích phân điểm Brier (IBS) \citep{graf1999assessment}.
+
+\subsection{Học sâu trong phân tích sống còn dọc}
+\citet{katzman2018deepsurv} đề xuất DeepSurv thay thế hàm tuyến tính trong mô hình Cox bằng mạng nơ-ron đa tầng (MLP), cho phép học các tương tác phi tuyến giữa đặc trưng lâm sàng và hình ảnh. Tuy nhiên, DeepSurv vẫn giới hạn ở dữ liệu cắt ngang tại mốc $t=0$. Để tận dụng dữ liệu tái khám nhiều thời điểm, \citet{lee2019dynamicdeephit} giới thiệu Dynamic-DeepHit kết hợp mạng hồi quy và cơ chế chú ý thời gian nhằm cập nhật phân phối xác suất sống còn động mỗi khi có quan sát mới. Song song với hướng tiếp cận học sâu, thống kê y sinh phát triển nhóm mô hình kết hợp (\textit{Joint Longitudinal--Survival Models}) \citep{rizopoulos2012joint} nhằm mô hình hóa đồng thời quỹ đạo biến sinh học dọc và hàm nguy cơ biến cố.
+
+Trên trục xử lý chuỗi y khoa bất đồng bộ, mạng cổng hồi quy GRU \citep{cho2014gru} mang lại cấu trúc gọn nhẹ, ít tham số hơn LSTM và bền vững hơn trên cỡ mẫu y sinh trung bình, trong khi cơ chế Tự chú ý nhân quả (\textit{Causal Self-Attention}) kế thừa từ kiến trúc Transformer \citep{vaswani2017attention} cho phép mạng truy xuất trực tiếp các mốc thăm khám lịch sử quan trọng mà không bị suy giảm ký ức dài hạn, đồng thời chặn tuyệt đối thông tin tương lai qua mặt nạ tam giác dưới.
+
+\subsection{Biểu diễn ảnh MRI não 3D cho dự báo Alzheimer}
+Các phương pháp trích xuất đặc trưng từ ảnh MRI cấu trúc T1-weighted chia làm hai trường phái chính. Trường phái thứ nhất sử dụng học chuyển giao từ các mạng tích chập 3D (3D CNN) huấn luyện sẵn đa cơ quan như MedicalNet (3D ResNet-18) \citep{chen2019med3d} để thu nhận vector nhúng ẩn 512 chiều sau bước chuẩn hóa cường độ và tách sọ bằng SynthStrip \citep{hoopes2022synthstrip} cùng hiệu chỉnh trường lệch N4ITK \citep{tustison2010n4itk}. Trường phái thứ hai khai thác mạng phân đoạn 3D U-Net chuyên biệt cho giải phẫu não như SynthSeg 2.0 \citep{billot2023synthseg}, được huấn luyện bằng kỹ thuật ngẫu nhiên hóa miền (\textit{domain randomization}) để phân đoạn trực tiếp 33 vùng giải phẫu não ổn định trên mọi độ phân giải và máy chụp mà không cần tinh chỉnh lại. Trên thực tế, các dấu ấn giải phẫu như teo hồi hải mã (\textit{hippocampus}), hạch hạnh nhân (\textit{amygdala}), mỏng vỏ não và giãn não thất bên gắn trực tiếp với sinh lý bệnh Alzheimer \citep{jack2008adni}, mở ra hướng so sánh thực chứng giá trị biểu diễn giữa 3D CNN hộp đen và 3D U-Net giàu ngữ nghĩa giải phẫu trong cùng bài toán sống còn dọc.

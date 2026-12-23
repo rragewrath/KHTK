@@ -1,0 +1,51 @@
+% ==============================================================================
+% sections/04_methodology.tex
+% ==============================================================================
+
+\newpage
+\section{\texorpdfstring{PHƯƠNG PHÁP KỸ THUẬT VÀ\\KIẾN TRÚC MÔ HÌNH}{PHƯƠNG PHÁP KỸ THUẬT VÀ KIẾN TRÚC MÔ HÌNH}}
+
+\begin{figure*}[!t]
+    \centering
+    \resizebox{\textwidth}{!}{\input{figures/diagrams/fig_architecture_overview}}
+    \caption{Kiến trúc tổng thể của hệ thống Mạng học sâu phân tích sống còn đa phương thức phụ thuộc thời gian trên quần thể dọc ADNI MCI, đối chứng song song hai biểu diễn MRI 3D (MedicalNet 512D và SynthSeg 2.0 15D) và tích hợp cơ chế kiểm chứng âm tính MRI xáo trộn.}
+    \label{fig:architecture}
+\end{figure*}
+
+\subsection{Định nghĩa bài toán chuỗi đa phương thức có mặt nạ}
+Mỗi bệnh nhân $i \in \{1,\dots,N\}$ được biểu diễn bởi một chuỗi $T_i$ mốc sự kiện sắp xếp tăng dần theo thời gian $0 = t_{i,1} < t_{i,2} < \dots < t_{i,T_i}$, kết thúc tại thời điểm biến cố hoặc kiểm duyệt $T_i^{\text{obs}}$ với chỉ thị $E_i \in \{0, 1\}$. Tại bước $k$, đầu vào gồm bộ vector $(\xclin_{i,k}, \xmri_{i,k}, \mclin_{i,k}, \mmri_{i,k}, \dt_{i,k})$, trong đó mặt nạ nhị phân $\mclin_{i,k}, \mmri_{i,k} \in \{0,1\}$ chỉ báo sự hiện diện của từng phương thức tại đúng mốc khám đó. Kiến trúc tổng thể của hệ thống được minh họa trên Hình~\ref{fig:architecture}.
+
+\subsection{Kiến trúc hợp nhất đa phương thức và mô hình hóa chuỗi}
+Tại mỗi mốc thời gian $k$, hai bộ mã hóa độc lập (MLP kèm \textit{LayerNorm}, hàm kích hoạt GELU và Dropout) chiếu đặc trưng lâm sàng và MRI về không gian ẩn đồng nhất $\mathbf{e}^{\text{clin}}_{i,k}, \mathbf{e}^{\text{mri}}_{i,k} \in \mathbb{R}^d$. Để khai thác tối đa tín hiệu MRI mà không làm nhiễu nhánh lâm sàng mạnh ở các mốc thiếu ảnh, chúng tôi triển khai hai cơ chế hợp nhất theo lộ trình:
+
+\textit{\textbf{1) Hợp nhất cổng dư (Residual Gated Fusion):}} Nhánh lâm sàng đóng vai trò luồng chính ổn định, còn thông tin MRI được đưa vào qua một cổng học được $\mathbf{g}_{i,k} \in (0,1)^d$ chịu ràng buộc mặt nạ sự hiện diện của MRI:
+\begin{equation}
+\begin{aligned}
+    \mathbf{g}_{i,k} &= \sigma\Bigl(\mathbf{W}_g \bigl[\mathbf{e}^{\text{clin}}_{i,k} \,\|\, \mathbf{e}^{\text{mri}}_{i,k} \,\|\, \dt^{\text{mri}}_{i,k}\bigr] + \mathbf{b}_g\Bigr), \\
+    \mathbf{u}_{i,k} &= \mathbf{e}^{\text{clin}}_{i,k} + \gamma \cdot \tilde{m}^{\text{mri}}_{i,k} \cdot \bigl(\mathbf{g}_{i,k} \odot \mathbf{e}^{\text{mri}}_{i,k}\bigr),
+\end{aligned}
+\label{eq:res_gated_fusion}
+\end{equation}
+trong đó $\tilde{m}^{\text{mri}}_{i,k} \in \{0,1\}$ chỉ báo bệnh nhân đã có ít nhất một quan sát MRI hợp lệ tính đến $t_{i,k}$, còn hệ số học được $\gamma$ khởi tạo nhỏ gần $0$ để đảm bảo mô hình đa phương thức hội tụ ít nhất ngang bằng mô hình đơn nguồn lâm sàng trước khi hấp thụ tín hiệu giải phẫu não.
+
+\textit{\textbf{2) Mở rộng Attention hai cấp (Dual-Attention):}} Trên cùng bộ mã hóa và mặt nạ chuỗi, cấu trúc hợp nhất tại bước $k$ cho phép mở rộng sang \textit{Masked Modality Attention} học cặp trọng số động $\alpha^{\text{clin}}_{i,k}, \alpha^{\text{mri}}_{i,k}$ (tự động triệt tiêu trọng số của phương thức bị thiếu bằng $-\infty$ trước bước \textit{softmax}), kết hợp với tầng chú ý thời gian bên dưới thành kiến trúc \textit{Dual-Attention} hai cấp độ (đang được hoàn thiện song song để so sánh 7 phương pháp hợp nhất trên cùng bộ phân hoạch dữ liệu).
+
+\textit{\textbf{3) Mô hình hóa chuỗi bằng GRU và Causal Temporal Attention:}} Chuỗi vector hợp nhất $\{\mathbf{u}_{i,k}\}_{k=1}^{T_i}$ đi qua mạng GRU \citep{cho2014gru} nhằm cập nhật trạng thái ẩn $\hvec_{i,k} = \text{GRU}(\mathbf{u}_{i,k}, \hvec_{i,k-1})$. Kế tiếp, lớp Tự chú ý nhân quả đa đầu (\textit{Causal Multi-Head Self-Attention}) \citep{vaswani2017attention} tổng hợp thông tin từ toàn bộ các mốc quá khứ $s \le k$ với ma trận mặt nạ nhân quả $M_{k,s} = 0$ nếu $s \le k$ và $M_{k,s} = -\infty$ nếu $s > k$:
+\begin{equation}
+    \tilde{\hvec}_{i,k} = \text{LayerNorm}\Bigl(\hvec_{i,k} + \text{MHA}\bigl(\mathbf{Q}_{i,k}, \mathbf{K}_{i,1:k}, \mathbf{V}_{i,1:k}; M\bigr)\Bigr).
+    \label{eq:causal_attn}
+\end{equation}
+Cuối cùng, đầu dự báo tuyến tính ánh xạ $\tilde{\hvec}_{i,k} \mapsto r_i(t_{i,k}) \in \mathbb{R}$, tạo nên quỹ đạo điểm rủi ro sống còn cập nhật liên tục theo từng lần thăm khám.
+
+\subsection{Hàm mất mát Cox phụ thuộc thời gian và kiểm chứng nghiêm ngặt}
+Để huấn luyện mô hình trực tiếp cho bài toán sống còn dọc, chúng tôi tối thiểu hóa hàm log-hợp lý từng phần âm phụ thuộc thời gian (\textit{Time-Dependent Negative Partial Log-Likelihood}) dựa trên công thức quá trình đếm \citep{andersen1982cox}:
+\begin{equation}
+\begin{aligned}
+    \Loss_{\text{TD-Cox}}(\theta) &= -\frac{1}{|\mathcal{E}|} \sum_{e \in \mathcal{E}} \Biggl[ r_e(T_e^-) \\
+    &\qquad - \log \sum_{j \in \Rset(T_e)} \exp\bigl(r_j(T_e^-)\bigr) \Biggr],
+\end{aligned}
+\label{eq:td_cox_loss}
+\end{equation}
+trong đó $\mathcal{E} = \{i : E_i = 1\}$ là tập các bệnh nhân xảy ra biến cố chuyển đổi AD tại thời điểm $T_e$, $\Rset(T_e) = \{j : T_j^{\text{obs}} \ge T_e\}$ là tập nguy cơ tại đúng thời điểm $T_e$, và $r_j(T_e^-)$ là điểm rủi ro \textit{mới nhất} của bệnh nhân $j$ từ các mốc quan sát $t_{j,k} \le T_e$. Nhờ \eqref{eq:td_cox_loss}, gradient chảy ngược qua cả tầng chú ý thời gian lẫn tầng hợp nhất đa phương thức tại từng mốc khám.
+
+\textit{\textbf{Kiểm chứng chống nhiễu bằng Shuffled-MRI Control và Bootstrap ghép cặp:}} Nhằm trả lời chặt chẽ RQ3 và loại trừ khả năng mô hình chỉ học dấu hiệu gián tiếp từ lịch trình chụp ảnh (\textit{informative visit/MRI availability}), mọi mô hình đa phương thức đều được chạy song song với phiên bản đối chứng \textit{Shuffled-MRI Control}: giữ nguyên hoàn toàn dữ liệu lâm sàng, mặt nạ $\mmri_{i,k}$ và thời điểm chụp ảnh, nhưng hoán vị ngẫu nhiên vector MRI giữa các bệnh nhân trong cùng tập. Một mô hình đa phương thức chỉ được công nhận khai thác thông tin thực từ nội dung ảnh MRI khi vượt qua đối chứng xáo trộn trên kiểm định \textit{paired bootstrap} 500 lượt trên dự đoán ngoài mẫu (\textit{out-of-fold}).
