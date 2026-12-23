@@ -65,66 +65,83 @@ def generate_all_vietnamese_figures() -> None:
     dyn_summary = json.loads((RESULTS_DIR / "dynamic_clinical_benchmark_summary.json").read_text(encoding="utf-8"))
 
     # ==========================================================================
-    # FIG 1: TD C-index Comparison (N=1,233 & N=686) — Designed for full 2-col
+    # FIG 1: TD C-index Comparison (N=1,233 & N=686) — incl. SynthSeg 2.0 & Dual-Attn
     # ==========================================================================
-    label_map_f1 = {
-        "cox_baseline_clin": "Cox nền tĩnh (t=0)",
-        "cox_tv_clin": "TV-Cox (Lâm sàng)",
-        "cox_tv_mri_pca16": "TV-Cox + MedNet PCA-16",
-        "cox_tv_mri_pca32": "TV-Cox + MedNet PCA-32",
-        "cox_tv_mri_pca32_shuffled_ctrl": "TV-Cox + MRI xáo trộn",
-        "gru_attn_clin": "GRU+Attn (Lâm sàng)",
-        "gru_attn_res_gated_pca32": "Res-Gated + MedNet",
-        "gru_attn_res_gated_pca32_shuffled_ctrl": "Res-Gated + MRI xáo trộn",
-        "cox_tv_mri_only_pca16": "TV-Cox (Chỉ MRI PCA-16)",
-        "gru_attn_mri_only_pca32": "GRU+Attn (Chỉ MRI PCA-32)",
-    }
+    fusion_summary = json.loads((RESULTS_DIR / "fusion_5fold" / "summary.json").read_text(encoding="utf-8"))
 
-    fig, axes = plt.subplots(1, 2, figsize=(10.8, 4.35), sharey=False)
-    for ax, (cohort_key, title) in zip(
-        axes,
-        [
-            ("full_mci_N1233", "Toàn quần thể MCI (N = 1,233 | 303 AD)"),
-            ("mri_present_N686", "Nhóm có ảnh MRI (N = 686 | 177 AD)"),
-        ],
-    ):
-        sub = p3[(p3["cohort"] == cohort_key) & (p3["model"].isin(label_map_f1))].copy()
-        sub["label"] = sub["model"].map(label_map_f1)
-        y = np.arange(len(sub))
-        colors = []
-        for m in sub["model"]:
-            if "shuffled" in m:
-                colors.append("#9aa0a6")
-            elif "mri_only" in m:
-                colors.append("#e37400")
-            elif "mri" in m or "gated" in m:
-                colors.append("#1a73e8")
-            elif "baseline" in m:
-                colors.append("#5f6368")
-            else:
-                colors.append("#188038")
+    def _lookup_td(src: str, cohort: str, model: str) -> tuple[float, float]:
+        if src == "p3":
+            row = p3[(p3["cohort"] == cohort) & (p3["model"] == model)].iloc[0]
+            return float(row["td_cindex_mean"]), float(row["td_cindex_std"])
+        if src == "ss":
+            row = ss[(ss["cohort"] == cohort) & (ss["model"] == model)].iloc[0]
+            return float(row["td_cindex_mean"]), float(row["td_cindex_std"])
+        # fusion_5fold summary.json
+        m_obj = fusion_summary["td_cindex"][model]
+        return float(m_obj["mean"]), float(m_obj["sd"])
 
-        ax.barh(y, sub["td_cindex_mean"], xerr=sub["td_cindex_std"], color=colors, alpha=0.90, capsize=3, height=0.66)
+    left_specs = [
+        ("p3", "full_mci_N1233", "cox_baseline_clin", "Cox nền tĩnh (t=0)", "#5f6368"),
+        ("p3", "full_mci_N1233", "cox_tv_clin", "TV-Cox (Chuỗi lâm sàng)", "#188038"),
+        ("p3", "full_mci_N1233", "gru_attn_clin", "GRU+Attn (Chuỗi lâm sàng)", "#188038"),
+        ("p3", "full_mci_N1233", "gru_attn_res_gated_pca32", "Res-Gated + MedNet", "#1a73e8"),
+        ("p3", "full_mci_N1233", "gru_attn_res_gated_pca32_shuffled_ctrl", "Res-Gated + MedNet xáo trộn", "#9aa0a6"),
+        ("ss", "full_mci", "gru_attn_res_gated_synthseg", "Res-Gated + SynthSeg 2.0", "#0b57d0"),
+        ("ss", "full_mci", "gru_attn_res_gated_synthseg_shuffled_ctrl", "Res-Gated + SynthSeg xáo trộn", "#9aa0a6"),
+        ("fu", "", "attention", "Dual-Attention (3 nguồn)", "#00796b"),
+        ("fu", "", "mean", "Masked Mean (3 nguồn)", "#4db6ac"),
+    ]
+
+    right_specs = [
+        ("p3", "mri_present_N686", "cox_baseline_clin", "Cox nền tĩnh (t=0)", "#5f6368"),
+        ("p3", "mri_present_N686", "cox_tv_clin", "TV-Cox (Chuỗi lâm sàng)", "#188038"),
+        ("ss", "mri_present", "cox_tv_clin_plus_synthseg", "TV-Cox + SynthSeg 2.0", "#0b57d0"),
+        ("ss", "mri_present", "cox_tv_clin_plus_synthseg_shuffled_ctrl", "TV-Cox + SynthSeg xáo trộn", "#9aa0a6"),
+        ("p3", "mri_present_N686", "gru_attn_clin", "GRU+Attn (Chuỗi lâm sàng)", "#188038"),
+        ("ss", "mri_present", "gru_attn_res_gated_synthseg", "Res-Gated + SynthSeg 2.0", "#0b57d0"),
+        ("p3", "mri_present_N686", "gru_attn_res_gated_pca32", "Res-Gated + MedNet", "#1a73e8"),
+        ("ss", "mri_present", "gru_attn_mri_only_synthseg", "GRU+Attn (Chỉ MRI SynthSeg)", "#00897b"),
+        ("ss", "mri_present", "cox_tv_mri_only_synthseg", "TV-Cox (Chỉ MRI SynthSeg)", "#26a69a"),
+        ("p3", "mri_present_N686", "cox_tv_mri_only_pca16", "TV-Cox (Chỉ MRI MedNet)", "#e37400"),
+        ("p3", "mri_present_N686", "gru_attn_mri_only_pca32", "GRU+Attn (Chỉ MRI MedNet)", "#f9ab00"),
+    ]
+
+    fig, axes = plt.subplots(1, 2, figsize=(11.4, 4.75), sharey=False)
+    for ax, specs, title, xmin, xmax, pad_x in [
+        (axes[0], left_specs, "Toàn quần thể MCI (N = 1,233 | 303 AD)", 0.72, 0.935, 0.006),
+        (axes[1], right_specs, "Nhóm có ảnh MRI (N = 686 | 177 AD)", 0.45, 1.05, 0.014),
+    ]:
+        means, stds, lbls, colors = [], [], [], []
+        for src, ckey, mkey, lbl, col in specs:
+            mu, sd = _lookup_td(src, ckey, mkey)
+            means.append(mu)
+            stds.append(sd)
+            lbls.append(lbl)
+            colors.append(col)
+
+        y = np.arange(len(lbls))
+        bars = ax.barh(y, means, xerr=stds, color=colors, alpha=0.92, capsize=3, height=0.66)
+        for idx_b, lbl in enumerate(lbls):
+            if "SynthSeg" in lbl and "xáo trộn" not in lbl:
+                bars[idx_b].set_edgecolor("#102542")
+                bars[idx_b].set_linewidth(1.0)
         ax.set_yticks(y)
-        ax.set_yticklabels(sub["label"], fontsize=10.2)
+        ax.set_yticklabels(lbls, fontsize=9.8)
         ax.invert_yaxis()
-        ax.set_xlabel("TD C-index 5-fold (Trung bình ± ĐLC)", fontsize=11.0)
-        ax.set_title(title, fontweight="bold", fontsize=11.8, pad=6)
-        xmin = 0.45 if cohort_key == "mri_present_N686" else 0.72
-        xmax = 1.04 if cohort_key == "mri_present_N686" else 0.94
-        pad_x = 0.014 if cohort_key == "mri_present_N686" else 0.006
+        ax.set_xlabel("TD C-index 5-fold (Trung bình ± ĐLC)", fontsize=10.8)
+        ax.set_title(title, fontweight="bold", fontsize=11.6, pad=6)
         ax.set_xlim(xmin, xmax)
-        for idx_r, row in enumerate(sub.itertuples(index=False)):
+        for idx_r, (mu, sd) in enumerate(zip(means, stds)):
             ax.text(
-                row.td_cindex_mean + row.td_cindex_std + pad_x,
+                mu + sd + pad_x,
                 idx_r,
-                f"{row.td_cindex_mean:.4f}",
+                f"{mu:.4f}",
                 va="center",
-                fontsize=9.6,
+                fontsize=9.3,
                 fontweight="bold",
             )
 
-    fig.tight_layout(w_pad=2.0)
+    fig.tight_layout(w_pad=1.8)
     _save_both(fig, "fig1_model_comparison_td_cindex")
 
     # ==========================================================================
