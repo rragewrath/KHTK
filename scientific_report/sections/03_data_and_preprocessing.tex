@@ -12,9 +12,15 @@ Dữ liệu nghiên cứu được tổng hợp từ cơ sở dữ liệu ADNI (
 \input{tables/tab_cohort_summary}
 
 \subsection{Tiền xử lý ảnh MRI 3D và trích xuất đặc trưng hai nhánh}
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.96\textwidth]{fig_mri_preprocessing_synthseg.pdf}
+    \caption{Minh họa quy trình tiền xử lý MRI 3D hai nhánh và phân đoạn giải phẫu SynthSeg 2.0 trên lát cắt Coronal đi qua thùy thái dương trong của một ca bệnh nhân MCI thuộc ADNI: (A) ảnh MRI T1w gốc chưa căn chỉnh và còn nguyên hộp sọ; (B) ảnh chuẩn hóa hình học $1\times 1\times 1~\text{mm}^3$ RAS nguyên đầu làm đầu vào trực tiếp cho SynthSeg 2.0; (C) ảnh sau tách sọ SynthStrip, chuẩn hóa Z-score và cắt hộp $165\times 205\times 175$ làm đầu vào cho MedicalNet 512D; và (D) bản đồ phân đoạn 33 vùng của SynthSeg 2.0 tô nổi bật các cấu trúc giải phẫu chủ lực liên quan đến bệnh Alzheimer (hồi hải mã, hạch hạnh nhân, sừng thái dương não thất bên, não thất bên và chất xám vỏ não).}
+    \label{fig:mri_preproc}
+\end{figure*}
 Sau bước lọc siêu dữ liệu chống rò rỉ trên kho ADNI (loại 50 ảnh trước MCI, 46 ảnh tại/sau mốc sa sút trí tuệ và 25 ảnh ghép với lần khám sa sút trí tuệ), chúng tôi đã tiền xử lý và trích xuất tổng cộng 1,805 ảnh MRI T1-weighted; trong đó đúng \textbf{1,789 ảnh sạch} khớp vào dòng thời gian MCI (16 ảnh đã xuất còn lại nằm ngoài cửa sổ lọc sạch cuối cùng). Trong 1,789 ảnh sạch này có 488 phiên chụp có $\ge 2$ ảnh lặp trong cùng một ngày (dư đúng 510 bản lặp cùng ngày), nên sau khi chọn 1 ảnh đại diện cho mỗi ngày chụp, bộ dữ liệu thu được đúng $1{,}789 - 510 = \mathbf{1{,}279}$ \textbf{mốc MRI chính} (1,239 mốc thuộc quần thể sống còn $N = 1{,}233$).
 
-Để tránh nhầm lẫn giữa phần xử lý chung và xử lý riêng, quy trình MRI được tách rõ hai giai đoạn (Hình~\ref{fig:architecture}):
+Để tránh nhầm lẫn giữa phần xử lý chung và xử lý riêng, quy trình MRI được tách rõ hai giai đoạn (minh họa trực quan trên lát cắt Coronal tại Hình~\ref{fig:mri_preproc} và luồng tổng thể tại Hình~\ref{fig:architecture}):
 \begin{enumerate}[leftmargin=1.3em, itemsep=2pt, topsep=2pt, parsep=0pt]
     \item \textbf{Giai đoạn chuẩn hóa hình học chung:} Chuyển DICOM sang NIfTI chuẩn định hướng RAS; sinh mặt nạ não bằng SynthStrip \citep{hoopes2022synthstrip} \textit{chỉ để ước lượng phép căn chỉnh cứng} (\textit{PCA hình học} trên tọa độ thế giới RAS của mặt nạ não về trục chính và tâm của mẫu \texttt{MNI152NLin2009cSym}, bảo toàn định hướng tay phải $\det(R) = +1$); sau đó áp phép biến đổi cứng này để tái lấy mẫu đẳng hướng $1 \times 1 \times 1~\text{mm}^3$ (lưới $193 \times 229 \times 197$) trực tiếp từ \textit{ảnh gốc nguyên đầu} (\textit{native}, chưa tách sọ và không chạy N4), tạo file \texttt{resampled\_intensity.nii.gz}.
     \item \textbf{Phân nhánh trích xuất đặc trưng riêng biệt:}
@@ -38,8 +44,8 @@ Trên chuỗi tái khám lâm sàng, hệ thống sử dụng 3 biến nhân kh�
 
 Các mặt nạ $\mclin_{i,k}, \mmri_{i,k} \in \{0,1\}$ chỉ báo phương thức có \textit{phép đo thực sự tại đúng mốc khám $k$}. Các giá trị lâm sàng thiếu ở mốc sau được mang tiếp theo chiều tiến (LOCF) trong bộ 21D; riêng khuyết tại mốc nền ($t = 0$) hoặc trước lần đo đầu tiên được điền bằng \textit{trung vị tính riêng trên tập huấn luyện từng tầng}, đồng thời các biến thiên quỹ đạo ($\Delta$ nền và vận tốc/năm) tại $t = 0$ được gán bằng $0$.
 
-% Đặt Hình 1 (figure*) cuối Mục III để hiển thị ngay đầu trang của Mục IV
-\begin{figure*}[!t]
+% Đặt sơ đồ kiến trúc (figure*) cuối Mục III để hiển thị ngay đầu trang của Mục IV
+\begin{figure*}[t]
     \centering
     \resizebox{\textwidth}{!}{\input{figures/diagrams/fig_architecture_overview}}
     \caption{Sơ đồ luồng dữ liệu và kiến trúc hệ thống học sâu sống còn đa phương thức phụ thuộc thời gian: phân tách rõ giai đoạn chuẩn hóa hình học chung với hai nhánh MRI riêng biệt (SynthSeg 2.0 trên ảnh nguyên đầu; MedicalNet sau tách sọ và Z-score) cùng hai cấu trúc hợp nhất có mặt nạ (hợp nhất muộn \textit{Residual Gated} ở tầng rủi ro và hợp nhất sớm \textit{Dual-Attention} 3 nguồn trước GRU chung).}
